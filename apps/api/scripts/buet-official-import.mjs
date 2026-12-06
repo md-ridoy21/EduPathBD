@@ -71,17 +71,29 @@ try {
         sourceUrl: SOURCE_URL
       };
       const existing = await prisma.admissionRule.findFirst({ where: { programId: program.id, academicSession: SESSION } });
-      // Only the known legacy shape can be repaired. Verified rows require explicit opt-in.
-      if (existing && (existing.verificationStatus === "PENDING" || (repairVerified && existing.verificationStatus === "VERIFIED")) &&
-          dep.slug === "biomedical-engineering" && existing.institutionId === INSTITUTION_ID &&
+      if (existing && dep.slug === "biomedical-engineering") {
+        const subjects = existing.requiredSubjects ?? [];
+        const storedGrades = existing.minimumSubjectGrades ?? {};
+        const legacyPending = existing.verificationStatus === "PENDING" &&
           existing.sourceUrl === SOURCE_URL && existing.additionalCriteria === criteria &&
-          existing.requiredSubjects.length === 3 && Object.keys(coreGrades).every(s => existing.requiredSubjects.includes(s)) &&
-          Object.keys(existing.minimumSubjectGrades ?? {}).length === 3 &&
-          Object.entries(coreGrades).every(([s, grade]) => existing.minimumSubjectGrades[s] === grade)) {
-        await prisma.admissionRule.update({ where: { id: existing.id }, data: {
-          requiredSubjects: data.requiredSubjects, minimumSubjectGrades: grades
-        } });
-        console.log("Updated the legacy Biomedical Biology requirement.");
+          Array.isArray(subjects) && subjects.length === 3 && Object.keys(coreGrades).every(s => subjects.includes(s)) &&
+          Object.keys(storedGrades).length === 3 && Object.entries(coreGrades).every(([s, grade]) => storedGrades[s] === grade);
+        const targetedRepair = repairVerified && existing.verificationStatus === "VERIFIED";
+        if (legacyPending || targetedRepair) {
+          const matches = await prisma.admissionRule.count({ where: { programId: program.id, academicSession: SESSION } });
+          if (matches !== 1 || existing.institutionId !== INSTITUTION_ID ||
+              !Array.isArray(subjects) || !subjects.every(s => typeof s === "string") ||
+              typeof storedGrades !== "object" || Array.isArray(storedGrades)) {
+            throw new Error("Biomedical repair stopped: ambiguous rule identity or unexpected subject data.");
+          }
+          if (!subjects.includes("Biology") || storedGrades.Biology !== 4) {
+            await prisma.admissionRule.update({ where: { id: existing.id }, data: {
+              requiredSubjects: subjects.includes("Biology") ? subjects : [...subjects, "Biology"],
+              minimumSubjectGrades: { ...storedGrades, Biology: 4 }
+            } });
+            console.log("Updated the Biomedical Biology requirement.");
+          }
+        }
       }
       let ruleNote;
       if (existing && fillMissing) {

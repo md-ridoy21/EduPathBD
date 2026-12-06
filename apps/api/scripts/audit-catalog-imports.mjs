@@ -33,7 +33,7 @@ try {
     }
     const biomedicalRules = programs.find(p => p.slug === "biomedical-engineering")?.admissionRules ?? [];
     const biomedicalBiologyMatches = biomedicalRules.length === 1 &&
-      biomedicalRules[0].requiredSubjects.includes("Biology") &&
+      Array.isArray(biomedicalRules[0].requiredSubjects) && biomedicalRules[0].requiredSubjects.includes("Biology") &&
       biomedicalRules[0].minimumSubjectGrades?.Biology === 4;
     const missingCirculars = CIRCULARS.filter(c => !circulars.some(row => row.title === c.title)).map(c => c.title);
     const byStatus = { by: ["verificationStatus"], _count: { _all: true } };
