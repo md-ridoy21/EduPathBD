@@ -31,7 +31,7 @@ EduPath BD is an AI-powered cross-platform education, admission and career decis
 - User report flow and admin moderation queue
 - Admin application/rating/AI analytics with protected CSV/JSON exports
 - Crystal Reports-compatible XSD, sample CSV and PostgreSQL views
-- Four-page scalable vector PDF ERD
+- PostgreSQL-derived vector PDF ERD
 - Database-backed real-time comments, replies and live like/dislike totals
 - Live one-per-account institution rating with distribution
 - Supabase cloud media adapter with validated demo upload/preview

@@ -11,10 +11,11 @@ output = root / "output/pdf/EduPath-BD-ERD.pdf"
 models = dict(re.findall(r"^model (\w+)\s*\{(.*?)^\}", schema.read_text(), re.M | re.S))
 if not models:
     raise ValueError("Schema contains no models")
-dot = ['digraph ERD {', 'graph [rankdir=LR, bgcolor="white", nodesep=.4, ranksep=1, pad=.35, labelloc=t, label="EduPath BD   |   PostgreSQL entity relationships\\nArrows point from foreign key to referenced key", fontsize=24, fontname="Helvetica"];', 'node [shape=plain, fontname="Helvetica"];', 'edge [color="#437b83", arrowsize=.65];']
+dot = ['digraph ERD {', 'graph [rankdir=LR, bgcolor="white", nodesep=.4, ranksep=1, pad=.35, labelloc=t, label="EduPath BD   |   PostgreSQL entity relationships\\nPK = primary key     FK = foreign key     UQ = unique     ? = optional", fontsize=24, fontname="Helvetica"];', 'node [shape=plain, fontname="Helvetica"];', 'edge [color="#437b83", arrowsize=.65];']
 edges = []
 for name, body in models.items():
     rows = []
+    fk_fields = {field.strip() for fields in re.findall(r'@relation\([^\n]*?fields:\s*\[([^\]]+)\]', body) for field in fields.split(',')}
     for line in body.splitlines():
         field = re.match(r'\s*(\w+)\s+([\w?\[\]]+)(.*)', line)
         if not field:
@@ -28,6 +29,11 @@ for name, body in models.items():
                     edges.append(f'"{name}":"{fk.strip()}" -> "{target}":"{pk.strip()}";')
         else:
             tags = ' PK' if '@id' in attrs else ' UQ' if '@unique' in attrs else ''
+            if key in fk_fields:
+                tags += ' FK'
+            native = re.search(r'@db\.(\w+(?:\([^)]*\))?)', attrs)
+            if native:
+                kind += f' ({native.group(1)})'
             rows.append(f'<TR><TD PORT="{key}" ALIGN="LEFT">{key}{tags}</TD><TD ALIGN="LEFT">{html.escape(kind)}</TD></TR>')
     for constraint in re.findall(r'^\s*@@(unique|id)\(\[([^\]]+)\]', body, re.M):
         rows.append(f'<TR><TD COLSPAN="2">{constraint[0]} ({constraint[1]})</TD></TR>')

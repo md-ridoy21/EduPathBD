@@ -20,15 +20,11 @@ The college importer expects the canonical districts already in your database. I
 
 With the API running in another terminal, run curl -fsS http://localhost:4000/api/ready. A PostgreSQL evaluation should report status ready and dataStore.provider postgresql. Demo-memory indicates a separate in-memory demonstration. Check /media, play the guide and seek forward, then inspect the video request /api/media/admission-guide.mp4 in browser Network. The fallback plays a bundled copy when PostgreSQL delivery is unavailable.
 
-The ERD at output/pdf/EduPath-BD-ERD.pdf reflects the physical schema created by the repository migrations, including the retained legacy Scholarship table. For your exact database, run from apps/api after applying migrations and imports:
+## Reconcile imports and refresh the ERD
 
-```bash
-schema_file=$(mktemp)
-npx prisma db pull --print > "$schema_file" && python3 ../../scripts/generate_erd_pdf.py "$schema_file"
-rm -f "$schema_file"
-```
+From the repository root, run `bash scripts/update-local-catalog.sh` on an existing installation with the canonical districts and BUET parent present. The script applies migrations, compares the bundled 42 historical college records, 13 BUET departments, 13 session-specific rules and two circulars against PostgreSQL, then fills missing records. Existing BUET records keep their review status and content. College identity conflicts stop the batch. Review draft or pending material against a current official source before publication.
 
-Graphviz dot must be installed to regenerate the PDF. Row counts and verification status belong in the report dataset. The ERD shows entities, keys and relationships.
+Use `bash scripts/audit-catalog-erd.sh` for the read-only database checks. The output separates missing records, published status, regulator import runs and evidence. National coverage requires dated source inventories. After integrity checks, the script introspects PostgreSQL and renders `output/pdf/EduPath-BD-ERD.pdf` with Graphviz, then reports any schema difference from the backend. A difference exits with code 2. Historical scholarship storage may exist on an older deployment.
 
 ## Short evaluation sequence
 

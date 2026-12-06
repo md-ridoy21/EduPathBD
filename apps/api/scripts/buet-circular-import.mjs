@@ -12,70 +12,62 @@
 
 import { PrismaClient } from "@prisma/client";
 
-const prisma = new PrismaClient();
+import { INSTITUTION_ID, SESSION, CIRCULARS } from "./buet-catalog.mjs";
 
-const INSTITUTION_ID = "inst_buet";
-const SESSION = "2026-27";
+const db = new PrismaClient();
+const fillMissing = process.argv.includes("--missing-only");
+try {
+  await db.$transaction(async prisma => {
+    // রুল যে সোর্স-লিংক দিয়ে ঢুকেছে, সার্কুলারেও সেটাই ব্যবহার হবে
+    const anyRule = await prisma.admissionRule.findFirst({
+      where: { institutionId: INSTITUTION_ID, academicSession: SESSION },
+      select: { sourceUrl: true }
+    });
+    if (!anyRule) throw new Error("আগে buet-official-import.mjs চালাতে হবে (BUET-এর রুল DB-তে নেই)");
+    const SOURCE_URL = anyRule.sourceUrl;
 
-// রুল যে সোর্স-লিংক দিয়ে ঢুকেছে, সার্কুলারেও সেটাই ব্যবহার হবে
-const anyRule = await prisma.admissionRule.findFirst({
-  where: { institutionId: INSTITUTION_ID, academicSession: SESSION },
-  select: { sourceUrl: true }
-});
-if (!anyRule) throw new Error("আগে buet-official-import.mjs চালাতে হবে (BUET-এর রুল DB-তে নেই)");
-const SOURCE_URL = anyRule.sourceUrl;
+    const architecture = await prisma.program.findFirst({
+      where: { institutionId: INSTITUTION_ID, slug: "architecture" },
+      select: { id: true }
+    });
 
-const architecture = await prisma.program.findFirst({
-  where: { institutionId: INSTITUTION_ID, slug: "architecture" },
-  select: { id: true }
-});
+    const startsAt = new Date("2026-12-01T10:00:00+06:00");
+    const endsAt = new Date("2027-01-07T15:00:00+06:00");
+    const examAt = new Date("2027-02-01T09:00:00+06:00");
+    const resultAt = new Date("2027-02-28T00:00:00+06:00"); // PDF-এ "সম্ভাব্য তারিখ"
 
-const startsAt = new Date("2026-12-01T10:00:00+06:00");
-const endsAt = new Date("2027-01-07T15:00:00+06:00");
-const examAt = new Date("2027-02-01T09:00:00+06:00");
-const resultAt = new Date("2027-02-28T00:00:00+06:00"); // PDF-এ "সম্ভাব্য তারিখ"
+    const summary = [];
+    for (const item of CIRCULARS) {
+      const data = {
+        institutionId: INSTITUTION_ID,
+        programId: item.architectureOnly ? architecture?.id : undefined,
+        title: item.title,
+        academicSession: SESSION,
+        applicationStartsAt: startsAt,
+        applicationEndsAt: endsAt,
+        examAt,
+        resultAt,
+        applicationFee: item.fee,
+        sourceUrl: SOURCE_URL
+      };
+      const existing = await prisma.circular.findFirst({
+        where: { institutionId: INSTITUTION_ID, academicSession: SESSION, title: item.title }
+      });
+      if (existing && fillMissing) continue;
+      if (existing) {
+        await prisma.circular.update({ where: { id: existing.id }, data });
+        summary.push({ circular: item.title.slice(0, 60), fee: item.fee, result: `আপডেট (${existing.verificationStatus})` });
+      } else {
+        const created = await prisma.circular.create({ data: { ...data, verificationStatus: "PENDING" } });
+        summary.push({ circular: item.title.slice(0, 60), fee: item.fee, result: `নতুন (${created.verificationStatus})` });
+      }
+    }
 
-const CIRCULARS = [
-  {
-    title: "BUET Undergraduate Admission 2026-27: Engineering and Urban & Regional Planning (Group A)",
-    fee: 1500,
-    programId: undefined
-  },
-  {
-    title: "BUET Undergraduate Admission 2026-27: Architecture included (Group B)",
-    fee: 2000,
-    programId: architecture?.id
-  }
-];
-
-const summary = [];
-for (const item of CIRCULARS) {
-  const data = {
-    institutionId: INSTITUTION_ID,
-    programId: item.programId,
-    title: item.title,
-    academicSession: SESSION,
-    applicationStartsAt: startsAt,
-    applicationEndsAt: endsAt,
-    examAt,
-    resultAt,
-    applicationFee: item.fee,
-    sourceUrl: SOURCE_URL
-  };
-  const existing = await prisma.circular.findFirst({
-    where: { institutionId: INSTITUTION_ID, academicSession: SESSION, title: item.title }
-  });
-  if (existing) {
-    await prisma.circular.update({ where: { id: existing.id }, data });
-    summary.push({ circular: item.title.slice(0, 60), fee: item.fee, result: `আপডেট (${existing.verificationStatus})` });
-  } else {
-    const created = await prisma.circular.create({ data: { ...data, verificationStatus: "PENDING" } });
-    summary.push({ circular: item.title.slice(0, 60), fee: item.fee, result: `নতুন (${created.verificationStatus})` });
-  }
+    console.table(summary);
+    console.log(`আবেদন: ${startsAt.toISOString()} → ${endsAt.toISOString()} (UTC)`);
+    console.log(`পরীক্ষা: ${examAt.toISOString()} (UTC) = ১ ফেব্রুয়ারি ২০২৭ সকাল ৯:০০ বাংলাদেশ সময়`);
+    if (!architecture) console.log("সতর্কতা: Architecture প্রোগ্রাম পাওয়া যায়নি, তাই দ্বিতীয় সার্কুলার প্রোগ্রামের সাথে যুক্ত হয়নি।");
+  }, { isolationLevel: "Serializable", timeout: 120000 });
+} finally {
+  await db.$disconnect();
 }
-
-console.table(summary);
-console.log(`আবেদন: ${startsAt.toISOString()} → ${endsAt.toISOString()} (UTC)`);
-console.log(`পরীক্ষা: ${examAt.toISOString()} (UTC) = ১ ফেব্রুয়ারি ২০২৭ সকাল ৯:০০ বাংলাদেশ সময়`);
-if (!architecture) console.log("সতর্কতা: Architecture প্রোগ্রাম পাওয়া যায়নি, তাই দ্বিতীয় সার্কুলার প্রোগ্রামের সাথে যুক্ত হয়নি।");
-await prisma.$disconnect();

@@ -4,7 +4,7 @@ This matrix is the source of truth for preventing any teacher requirement from b
 
 | # | Required feature | EduPath BD implementation | Status |
 |---:|---|---|---|
-| 1 | Scalable PDF ERD | Four-page vector A3 PDF generated from the Prisma design with entity keys, domain map and complete relationship matrix | Phase 5 complete |
+| 1 | Scalable PDF ERD | Vector PDF generated from the introspected PostgreSQL schema with fields, keys and relationships | Phase 5 complete |
 | 2 | Real-time comments from own database | PostgreSQL/in-memory repository comments and nested replies; authenticated REST writes with SSE/Socket broadcasts | Implemented; PostgreSQL two-client proof pending |
 | 3 | Like/dislike with live count | One database vote per user/comment; server-calculated totals broadcast live | Implemented; PostgreSQL two-client proof pending |
 | 4 | Real-time unique username check | 450ms debounced database check plus registration-time reservation, database unique constraint and collision rollback | Implemented and unit-tested; production DB/Firebase proof pending |
@@ -71,7 +71,7 @@ The current honest status and exact exit checks are maintained in `docs/PHASE_7_
 - Comment reports flow into a role-protected moderation queue with status transitions
 - Admin analytics aggregate applications, ratings, reports, comments and AI usage
 - Protected JSON/CSV reporting endpoints plus Crystal-compatible XSD and PostgreSQL views
-- `output/pdf/EduPath-BD-ERD.pdf` is a four-page vector A3 architecture artifact
+- `output/pdf/EduPath-BD-ERD.pdf` is a vector diagram of the PostgreSQL schema
 
 ## Phase 6 evidence
 

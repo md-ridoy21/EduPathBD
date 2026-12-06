@@ -120,6 +120,7 @@ enum SavedItemType {
   INSTITUTION
   PROGRAM
   CIRCULAR
+  SCHOLARSHIP
   OPPORTUNITY
 }
 
@@ -573,13 +574,14 @@ model Media {
   languageCode       String?
   verificationStatus VerificationStatus @default(PENDING)
   createdAt          DateTime           @default(now())
-  updatedAt          DateTime           @updatedAt
+  updatedAt          DateTime           @default(now()) @updatedAt
   institution        Institution?       @relation(fields: [institutionId], references: [id], onDelete: Cascade)
   program            Program?           @relation(fields: [programId], references: [id], onDelete: Cascade)
 
   @@index([institutionId, type])
   @@index([institutionId, verificationStatus])
   @@index([programId, type])
+  @@index([languageCode, type, verificationStatus])
 }
 
 model SavedItem {
@@ -661,6 +663,7 @@ model AuditLog {
 
 enum EvidenceDataset {
   ADMISSION
+  SCHOLARSHIP
 }
 
 model SourceEvidence {
