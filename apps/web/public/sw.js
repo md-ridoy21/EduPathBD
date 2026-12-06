@@ -1,5 +1,5 @@
-const SHELL_CACHE = "edupath-shell-v10";
-const ASSET_CACHE = "edupath-assets-v10";
+const SHELL_CACHE = "edupath-shell-v11";
+const ASSET_CACHE = "edupath-assets-v11";
 const SHELL = ["/", "/manifest.webmanifest", "/icon.svg", "/media/edupath-admission-guide-en.mp4"];
 
 self.addEventListener("install", (event) => {

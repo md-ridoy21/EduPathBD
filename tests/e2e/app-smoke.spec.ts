@@ -171,6 +171,12 @@ test("campus map and audio language controls work independently", async ({ page 
   await page.getByRole("button", { name: "Google Maps", exact: true }).click();
   const map = page.locator('iframe[title$="Google Maps"]');
   await expect(map).toHaveAttribute("src", /23\.7338,90\.3929/);
+  const viewportWidth = await page.evaluate(() => window.innerWidth);
+  await page.getByRole("button", { name: "Zoom in on map" }).click();
+  await expect(map).toHaveAttribute("src", /[?&](?:zoom|z)=16(?:&|$)/);
+  await page.getByRole("button", { name: "Zoom out on map" }).click();
+  await expect(map).toHaveAttribute("src", /[?&](?:zoom|z)=15(?:&|$)/);
+  expect(await page.evaluate(() => window.innerWidth)).toBe(viewportWidth);
   const player = page.locator("#media-map video");
   const original = await player.elementHandle();
   await player.evaluate(async (v: HTMLVideoElement) => {
