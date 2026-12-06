@@ -54,6 +54,8 @@ try {
       }
 
       // --- রুল ---
+      const coreGrades = { Physics: 5, Chemistry: 5, "Higher Mathematics": 5 };
+      const grades = dep.slug === "biomedical-engineering" ? { ...coreGrades, Biology: 4 } : coreGrades;
       const data = {
         institutionId: INSTITUTION_ID,
         programId: program.id,
@@ -62,12 +64,22 @@ try {
         allowedGroups: ["Science"],
         minimumSscGpa: 4.0,
         minimumHscGpa: 5.0,
-        requiredSubjects: ["Physics", "Chemistry", "Higher Mathematics"],
-        minimumSubjectGrades: { Physics: 5, Chemistry: 5, "Higher Mathematics": 5 },
+        requiredSubjects: Object.keys(grades),
+        minimumSubjectGrades: grades,
         additionalCriteria: criteria,
         sourceUrl: SOURCE_URL
       };
       const existing = await prisma.admissionRule.findFirst({ where: { programId: program.id, academicSession: SESSION } });
+      // Repair only the previous importer’s exact pending Biomedical rule.
+      if (existing?.verificationStatus === "PENDING" && dep.slug === "biomedical-engineering" &&
+          existing.sourceUrl === SOURCE_URL && existing.additionalCriteria === criteria &&
+          existing.requiredSubjects.length === 3 && Object.keys(coreGrades).every(s => existing.requiredSubjects.includes(s)) &&
+          Object.keys(existing.minimumSubjectGrades ?? {}).length === 3 &&
+          Object.entries(coreGrades).every(([s, grade]) => existing.minimumSubjectGrades[s] === grade)) {
+        await prisma.admissionRule.update({ where: { id: existing.id }, data: {
+          requiredSubjects: data.requiredSubjects, minimumSubjectGrades: grades
+        } });
+      }
       let ruleNote;
       if (existing && fillMissing) {
         ruleNote = existing.verificationStatus;
