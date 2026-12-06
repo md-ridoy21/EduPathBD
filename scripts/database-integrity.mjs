@@ -1,12 +1,23 @@
 import "./lib/load-api-env.mjs";
 import process from "node:process";
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
 const storageBucket = (process.env.SUPABASE_STORAGE_BUCKET ?? "edupath-media").trim();
 if (!/^[a-z0-9][a-z0-9._-]*$/i.test(storageBucket)) throw new Error("SUPABASE_STORAGE_BUCKET is invalid.");
 const prisma = new PrismaClient();
 const checks = [];
+
+// Older deployments can omit the retired scholarship feature's table.
+async function legacyScholarshipCount() {
+  try {
+    return await prisma.scholarship.count();
+  } catch (error) {
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2021" || error.meta?.modelName !== "Scholarship") throw error;
+    console.warn("Legacy Scholarship table is absent. Reporting its count as null.");
+    return null;
+  }
+}
 
 async function count(name, severity, sql, message) {
   const rows = await prisma.$queryRawUnsafe(sql);
@@ -21,7 +32,7 @@ try {
     ["institutions", prisma.institution.count()],
     ["programs", prisma.program.count()],
     ["circulars", prisma.circular.count()],
-    ["scholarships", prisma.scholarship.count()],
+    ["scholarships", legacyScholarshipCount()],
     ["applications", prisma.application.count()],
     ["comments", prisma.comment.count()],
     ["media", prisma.media.count()],

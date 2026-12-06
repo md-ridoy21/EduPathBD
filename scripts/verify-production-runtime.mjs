@@ -37,6 +37,10 @@ try {
   const catalog = await request("/api/catalog/stats");
   check(catalog.response.ok && typeof catalog.body === "object", "public catalog is reachable");
   if (expectedOrigin) check(health.response.headers.get("access-control-allow-origin") === expectedOrigin, `CORS allows ${expectedOrigin}`);
-} catch (error) { failures.push(error instanceof Error ? error.message : String(error)); }
+} catch (error) {
+  const reason = error instanceof Error ? error.message : String(error);
+  const code = error?.cause?.code;
+  check(false, `Runtime request to ${base.origin} failed: ${reason}${code ? ` (${code})` : ""}`);
+}
 console.log(`\nRuntime verification: ${passes.length} passed, ${failures.length} failed.`);
 if (failures.length) process.exit(1);
