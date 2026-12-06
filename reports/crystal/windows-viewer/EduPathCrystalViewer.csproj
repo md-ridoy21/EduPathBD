@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="CrystalDecisions.CrystalReports.Engine" />
+    <None Include="../EduPathAnalytics.xsd" Link="EduPathAnalytics.xsd" CopyToOutputDirectory="PreserveNewest" />
     <Reference Include="CrystalDecisions.Shared" />
     <Reference Include="CrystalDecisions.Windows.Forms" />
   </ItemGroup>

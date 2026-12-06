@@ -1,0 +1,8 @@
+ALTER TABLE "AdmissionRule"
+  ADD COLUMN IF NOT EXISTS "minimumTotalMarks" DOUBLE PRECISION,
+  ADD COLUMN IF NOT EXISTS "minimumPcmMarks" DOUBLE PRECISION;
+
+CREATE TABLE "GuideVideo" (
+  "id" TEXT PRIMARY KEY,
+  "content" BYTEA NOT NULL
+);

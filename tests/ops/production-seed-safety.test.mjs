@@ -20,7 +20,6 @@ test("production seed requires an explicit flag for all time-sensitive demo fixt
   assert.match(source, /if \(includeDemoContent\)/);
   assert.match(source, /Existing records were not deleted; run db:seed:repair explicitly after a verified backup/);
   assert.match(source, /prisma\.circular\.deleteMany/);
-  assert.match(source, /prisma\.scholarship\.deleteMany/);
   assert.match(source, /prisma\.admissionRule\.deleteMany/);
   assert.match(source, /prisma\.savedItem\.deleteMany/);
   assert.match(source, /if \(repairLegacyDemoData\)/);
@@ -28,7 +27,6 @@ test("production seed requires an explicit flag for all time-sensitive demo fixt
   const demoCatalogGate = source.indexOf("if (includeDemoContent)", source.indexOf("for (const program of demoPrograms)"));
   assert.ok(demoCatalogGate > -1, "time-sensitive demo catalog must be behind the explicit demo flag");
   assert.ok(source.indexOf("for (const circular of demoCirculars)") > demoCatalogGate);
-  assert.ok(source.indexOf("for (const scholarship of demoScholarships)") > demoCatalogGate);
   assert.match(source, /sourceUrl: institutionSourceUrl/g);
   assert.ok(source.match(/sourceUrl: institutionSourceUrl/g)?.length >= 4, "program and admission-rule create/update paths must retain an official source");
 });

@@ -90,10 +90,8 @@ try {
   const ineligibleMedical = await request("/api/eligibility/evaluate", { method: "POST", body: JSON.stringify({ level: "HSC", group: "HUMANITIES", gpa: 5, sscGpa: 5, hscGpa: 5, interest: "Medical & Health Sciences" }) });
   check(ineligibleMedical.body.results?.find((item) => item.id === "medical")?.eligible === false, "eligibility engine rejects a disallowed academic group");
 
-  const scholarships = await request("/api/scholarships?level=HSC&group=Science&gpa=4.8&limit=12");
-  check(scholarships.status === 200 && scholarships.body.data.length >= 3 && scholarships.body.data.every((item) => item.verified && item.sourceUrl), "scholarship matching returns verified and sourced opportunities");
-  const technicalScholarships = await request("/api/scholarships?level=SSC&group=Vocational&gpa=3&limit=12");
-  check(technicalScholarships.status === 200 && technicalScholarships.body.data.some((item) => item.id === "sch_polytechnic"), "scholarship matching supports SSC technical profiles");
+  const retired = await request("/api/scholarships");
+  check(retired.status === 404, "Retired scholarship API is absent");
 
   const institutionId = filteredCatalog.body.data[0].id;
   const saved = await request(`/api/me/shortlist/${institutionId}`, { method: "POST", headers: { Authorization: `Bearer ${studentToken}` } });

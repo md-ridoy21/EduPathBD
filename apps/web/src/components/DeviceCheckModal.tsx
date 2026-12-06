@@ -29,7 +29,7 @@ export function DeviceCheckModal({ open, onClose }: Props) {
       const response = await fetch(`${API_URL}/api/ready`, { signal: AbortSignal.timeout(5_000) });
       const payload = await response.json() as { status?: string; version?: string };
       const latency = Math.round(performance.now() - startedAt);
-      results.push({ label: text("Backend", "ব্যাকএন্ড"), detail: response.ok ? `EduPath API v${payload.version ?? "?"} · ${latency} ms` : `HTTP ${response.status}`, state: response.ok && payload.status === "ok" ? "pass" : "fail" });
+      results.push({ label: text("Backend", "ব্যাকএন্ড"), detail: response.ok ? `EduPath API v${payload.version ?? "?"} · ${latency} ms` : `HTTP ${response.status}`, state: response.ok && payload.status === "ready" ? "pass" : "fail" });
     } catch {
       results.push({ label: text("Backend", "ব্যাকএন্ড"), detail: text("API could not be reached from this device", "এই ডিভাইস থেকে API-তে সংযোগ হয়নি"), state: "fail" });
     }

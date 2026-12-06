@@ -1,0 +1,36 @@
+import "dotenv/config";
+import { readFile } from "node:fs/promises";
+import { PrismaClient } from "@prisma/client";
+import { parseCsv } from "../src/import/csv.js";
+
+const prisma = new PrismaClient();
+try {
+  const file = new URL("../../../data/imports/institutions-5districts-draft.csv", import.meta.url);
+  const { records } = parseCsv(await readFile(file, "utf8"));
+  const districts = await prisma.district.findMany({ select: { id: true, name: true, divisionId: true } });
+  const byName = new Map(districts.map(d => [d.name, d]));
+  let added = 0;
+  let linked = 0;
+  await prisma.$transaction(async tx => {
+    for (const { values, row } of records) {
+      const { name, slug, type, district } = values;
+      const place = byName.get(district);
+      if (!place || type !== "COLLEGE" || !slug || !name) throw new Error(`Check district or college identity on row ${row}`);
+      const location = { districtId: place.id, divisionId: place.divisionId };
+      const existing = await tx.institution.findUnique({ where: { slug } });
+      if (!existing) {
+        await tx.institution.create({ data: { name, slug, type, district, ...location, verificationStatus: "DRAFT" } });
+        added++;
+      } else if (existing.name !== name || existing.type !== type || existing.district !== district ||
+          (existing.districtId && existing.districtId !== place.id) || (existing.divisionId && existing.divisionId !== place.divisionId)) {
+        throw new Error(`Existing college conflicts with CSV row ${row}: ${slug}`);
+      } else if ((!existing.districtId || !existing.divisionId) && existing.verificationStatus === "DRAFT") {
+        await tx.institution.update({ where: { slug }, data: location });
+        linked++;
+      }
+    }
+  }, {timeout: 120000});
+  console.log(`Checked ${records.length} colleges. Added ${added} drafts and linked ${linked} existing drafts to their districts.`);
+} finally {
+  await prisma.$disconnect();
+}

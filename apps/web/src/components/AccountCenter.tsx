@@ -6,7 +6,10 @@ import { getFirebaseAuth } from "../lib/firebase";
 import { useLocale } from "../lib/locale";
 import type { AppSession } from "../types/auth";
 
+import { LinkPhone } from "./LinkPhone";
+
 type Props = {
+  onVerified: (value: AppSession) => void;
   open: boolean;
   onClose: () => void;
   session: AppSession;
@@ -26,7 +29,7 @@ function saveJsonFile(filename: string, payload: unknown) {
   URL.revokeObjectURL(url);
 }
 
-export function AccountCenter({ open, onClose, session, profileSyncState, onAccountDeleted }: Props) {
+export function AccountCenter({ open, onClose, session, profileSyncState, onAccountDeleted, onVerified }: Props) {
   const { text } = useLocale();
   const [busy, setBusy] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -81,6 +84,7 @@ export function AccountCenter({ open, onClose, session, profileSyncState, onAcco
   return <AnimatePresence>{open && <motion.div className="fixed inset-0 z-[85] grid place-items-center bg-[#041321]/75 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={onClose}>
     <motion.div role="dialog" aria-modal="true" aria-labelledby="account-center-label" data-testid="account-center-dialog" className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[2rem] bg-white p-6 shadow-2xl sm:p-7" initial={{ y: 24, opacity: 0, scale: .97 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 16, opacity: 0 }} onMouseDown={(event) => event.stopPropagation()}>
       <div className="flex items-start justify-between gap-4"><div><span id="account-center-label" className="text-xs font-black uppercase tracking-[.18em] text-teal-700">{text("Account & privacy", "অ্যাকাউন্ট ও প্রাইভেসি")}</span><h2 id="account-center-user-name" className="mt-2 text-2xl font-black">{session.user.displayName}</h2><p className="mt-1 text-sm text-slate-500">@{session.user.username}</p></div><button type="button" className="grid size-11 place-items-center rounded-xl bg-slate-100" onClick={onClose} aria-label={text("Close", "বন্ধ করুন")}><X size={18} /></button></div>
+      {session.mode !== "demo" && !session.user.phoneVerified && <LinkPhone session={session} onVerified={onVerified} />}
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 p-4"><div className="flex items-center gap-2 text-sm font-black"><UserRound size={17} className="text-teal-700" />{text("Identity", "পরিচয়")}</div><p className="mt-2 break-all text-xs leading-5 text-slate-600">{session.user.email}</p><p className="mt-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">{session.user.role}</p></div>
         <div className="rounded-2xl border border-slate-200 p-4"><div className="flex items-center gap-2 text-sm font-black"><Cloud size={17} className="text-cyan-700" />{text("Profile cloud sync", "প্রোফাইল ক্লাউড সিঙ্ক")}</div><p className={`mt-2 text-xs font-bold ${profileSyncState === "error" ? "text-rose-700" : "text-emerald-700"}`}>{syncLabel}</p><p className="mt-1 text-[11px] leading-5 text-slate-500">{text("Signed-in student pathway preferences are saved to the EduPath database.", "সাইন ইন করা শিক্ষার্থীর pathway preference EduPath database-এ সংরক্ষিত হয়।")}</p></div>

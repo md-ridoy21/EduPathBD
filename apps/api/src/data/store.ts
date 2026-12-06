@@ -1445,3 +1445,7 @@ export async function getAdminAnalytics() {
 export async function disconnectStore() {
   await prisma?.$disconnect();
 }
+
+export async function getAdmissionGuide() {
+  return prisma?.guideVideo.findUnique({ where: { id: "admission" } });
+}

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Data;
 using System.Windows.Forms;
 using CrystalDecisions.CrystalReports.Engine;
 using CrystalDecisions.Windows.Forms;
@@ -10,7 +11,7 @@ namespace EduPathCrystalViewer
     {
         private readonly ReportDocument report = new ReportDocument();
 
-        public ReportViewerForm(string reportPath)
+        public ReportViewerForm(string reportPath, string datasetPath)
         {
             Text = "EduPath BD Analytics Report";
             Width = 1180;
@@ -33,6 +34,13 @@ namespace EduPathCrystalViewer
                 return;
             }
             report.Load(absolutePath);
+            if (!string.IsNullOrEmpty(datasetPath))
+            {
+                var data = new DataSet();
+                data.ReadXmlSchema(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "EduPathAnalytics.xsd"));
+                data.ReadXml(datasetPath, XmlReadMode.IgnoreSchema);
+                report.SetDataSource(data);
+            }
             viewer.ReportSource = report;
             FormClosed += (_, __) => { report.Close(); report.Dispose(); };
         }

@@ -1,44 +1,63 @@
-import { existsSync, mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { spawnSync } from "node:child_process";
+import { chromium } from "@playwright/test";
+import { mkdtemp, rm, writeFile, rename } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
 
+const origin = process.env.WALKTHROUGH_ORIGIN || "http://127.0.0.1:5173";
+const directory = await mkdtemp(join(tmpdir(), "edupath-video-"));
 const output = resolve("apps/web/public/media/edupath-admission-guide-en.mp4");
-const fontCandidates = [
-  "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-  "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
-];
-const font = fontCandidates.find(existsSync);
-
-if (!font) throw new Error("A supported sans-serif font is required to build the fallback video.");
-mkdirSync(dirname(output), { recursive: true });
-
-const slide = (start, end, heading, detail) => [
-  `drawtext=fontfile=${font}:text='${heading}':fontcolor=white:fontsize=42:x=(w-text_w)/2:y=205:enable='between(t,${start},${end})'`,
-  `drawtext=fontfile=${font}:text='${detail}':fontcolor=0xA7F3D0:fontsize=22:x=(w-text_w)/2:y=275:enable='between(t,${start},${end})'`
-];
-
-const filters = [
-  "drawbox=x=0:y=0:w=iw:h=ih:color=0x071B2E:t=fill",
-  "drawbox=x=55:y=48:w=70:h=70:color=0x22D3EE:t=fill",
-  `drawtext=fontfile=${font}:text='EDUPATH BD':fontcolor=white:fontsize=27:x=145:y=58`,
-  `drawtext=fontfile=${font}:text='PLAN WITH CONFIDENCE':fontcolor=0x99F6E4:fontsize=16:x=145:y=96`,
-  ...slide(0, 4.99, "BUILD YOUR STUDENT PROFILE", "Add your level, group, GPA and interests"),
-  ...slide(5, 9.99, "CHECK ELIGIBILITY", "Review sourced programs that match your results"),
-  ...slide(10, 14.99, "COMPARE YOUR OPTIONS", "Compare institutions, fees and career pathways"),
-  ...slide(15, 19.99, "TRACK DEADLINES", "Shortlist choices and plan every application step"),
-  ...slide(20, 25, "VERIFY BEFORE APPLYING", "Confirm requirements on the official institution website"),
-  "drawbox=x=55:y=480:w=850:h=5:color=0x334155:t=fill",
-  "drawbox=x=55:y=480:w='34*t':h=5:color=0x34D399:t=fill",
-  "fade=t=in:st=0:d=0.6",
-  "fade=t=out:st=24.3:d=0.7"
-];
-
-const result = spawnSync("ffmpeg", [
-  "-y", "-f", "lavfi", "-i", "color=c=0x071B2E:s=960x540:r=24:d=25",
-  "-vf", filters.join(","), "-an", "-c:v", "libx264", "-preset", "veryfast",
-  "-crf", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart", output
-], { stdio: "inherit" });
-
-if (result.error) throw result.error;
-if (result.status !== 0) throw new Error(`ffmpeg exited with status ${result.status}`);
-console.log(`Built ${output}`);
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+const frames = [];
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  const visit = async path => {
+    await page.goto(origin + path, {waitUntil: "domcontentloaded"});
+    await page.locator("main h1, main h2").first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+  };
+  const capture = async (heading, caption) => {
+    await page.evaluate(({heading,caption}) => {
+      document.getElementById("walkthrough-caption")?.remove();
+      const box = document.createElement("div");
+      box.id = "walkthrough-caption";
+      box.style.cssText = "position:fixed;z-index:2147483647;bottom:0;left:0;right:0;padding:12px 42px;background:#082939;color:white;border-top:4px solid #41d5af;font:24px/1.5 sans-serif";
+      const title = document.createElement("b");
+      title.style.cssText = "display:block;color:#71ebcb;font-size:17px";
+      title.textContent = heading;
+      box.append(title, document.createTextNode(caption));
+      document.body.append(box);
+    }, {heading,caption});
+    await page.waitForTimeout(600);
+    const name = `frame-${frames.length}.png`;
+    await page.screenshot({path: join(directory, name)});
+    frames.push(name);
+  };
+  await visit("/");
+  await capture("EduPath BD · 01 / 07", "এসএসসি বা এইচএসসির পর কোথায় আবেদন করবে? শুরু করো নিজের প্রোফাইল দিয়ে।");
+  await visit("/eligibility");
+  const gpa = page.getByPlaceholder("e.g. 4.75");
+  await gpa.fill("4.80");
+  await page.getByPlaceholder("e.g. 4.80").fill("5.00");
+  await capture("Academic profile · 02 / 07", "উদাহরণ প্রোফাইলে SSC ও HSC ফল দিলাম। নিজের গ্রুপ ও লক্ষ্যের সঙ্গে মিলিয়ে পূরণ করো।");
+  await page.getByPlaceholder("e.g. 4.80").scrollIntoViewIfNeeded();
+  await page.getByText("On-device pathway fit", {exact:true}).scrollIntoViewIfNeeded();
+  await page.getByText(/Engineering & Technology · \d+\/100/).waitFor({timeout:20000});
+  await capture("Pathway fit · 03 / 07", "ফল বদলালে ডিভাইসেই পথের মিল গণনা হয়। এই স্কোর ভর্তির নিশ্চয়তা দেয় না।");
+  await visit("/institutions");
+  await capture("Institution catalogue · 04 / 07", "কলেজ বা বিশ্ববিদ্যালয় খুঁজে প্রোগ্রাম দেখো। সিদ্ধান্ত নেওয়ার আগে অফিসিয়াল উৎস মিলিয়ে নাও।");
+  await page.locator("#deadlines").scrollIntoViewIfNeeded();
+  await capture("Admission calendar · 05 / 07", "সার্কুলার দেখে আবেদন শেষ হওয়ার তারিখ যাচাই করো। ডেমো ডেটার তারিখ উদাহরণ হিসেবে দেখানো।");
+  await visit("/media");
+  await page.locator("#media-map select").first().selectOption("inst_buet");
+  await capture("Campus map · 06 / 07", "ক্যাম্পাস তালিকা থেকে BUET বেছে নিলাম। এখানেই ম্যাপ ও প্রকাশিত মিডিয়া পাওয়া যায়।");
+  await visit("/community");
+  await capture("Community · 07 / 07", "প্রতিষ্ঠানের আলোচনায় প্রশ্ন করো। উত্তরের সঙ্গে অফিসিয়াল ভর্তি নির্দেশিকা মিলিয়ে নাও।");
+  const inputs = frames.map(name => `file '${name}'\nduration 9`).join("\n");
+  await writeFile(join(directory,"frames.txt"), inputs + `\nfile '${frames.at(-1)}'\n`);
+  execFileSync("ffmpeg", ["-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",join(directory,"frames.txt"),"-vf","fps=24","-c:v","libx264","-pix_fmt","yuv420p","-movflags","+faststart",output+".tmp.mp4"]);
+  await rename(output+".tmp.mp4", output);
+} finally {
+  await browser.close();
+  await rm(directory,{recursive:true,force:true});
+}

@@ -27,6 +27,7 @@ import {
   createProgram,
   disconnectDataStore,
   getAdminStats,
+  getAdmissionGuide,
   getAdminAnalytics,
   getCatalogStats,
   getCatalogCoverage,
@@ -74,7 +75,7 @@ import { eligibilitySchema, evaluateEligibility } from "./domain/eligibility.js"
 import { recommendationProfileSchema, recommendPrograms } from "./domain/recommendation.js";
 import { publishToChannel, subscribeToChannel } from "./realtime/hub.js";
 import { isManagedStorageUrl, MediaValidationError, resolveMediaUrl, uploadMedia } from "./storage/media.js";
-import { analyticsToCsv, moderationToCsv } from "./reporting/csv.js";
+import { analyticsToCrystalXml, analyticsToCsv, moderationToCsv } from "./reporting/csv.js";
 import { rateLimit } from "./security/rate-limit.js";
 import { CsvImportError, parseCsv } from "./import/csv.js";
 
@@ -206,10 +207,28 @@ app.get("/api/institutions", async (request, response, next) => {
   }
 });
 
+app.get("/api/media/admission-guide.mp4", async (request, response, next) => {
+  try {
+    const guide = await getAdmissionGuide();
+    if (!guide) { response.sendStatus(404); return; }
+    const bytes = Buffer.from(guide.content);
+    response.type("video/mp4").set("Accept-Ranges", "bytes");
+    const range = request.range(bytes.length);
+    if (range === -1) {
+      response.set("Content-Range", `bytes */${bytes.length}`).sendStatus(416);
+    } else if (Array.isArray(range) && range.type === "bytes" && range.length === 1) {
+      const { start, end } = range[0]!;
+      response.status(206).set("Content-Range", `bytes ${start}-${end}/${bytes.length}`).send(bytes.subarray(start, end + 1));
+    } else {
+      response.send(bytes);
+    }
+  } catch (error) { next(error); }
+});
+
 app.get("/api/institutions/:institutionId/media", async (request, response, next) => {
   try {
     const media = await listVerifiedMedia(String(request.params.institutionId));
-    response.json({ data: await Promise.all(media.map(exposeMediaRecord)) });
+    response.json({ data: await Promise.all(media.map(exposeMediaRecord)), databaseGuide: !config.demoMode });
   }
   catch (error) { next(error); }
 });
@@ -625,6 +644,12 @@ app.patch("/api/admin/moderation/reports/:reportId", requireAuth, requireRole("A
 app.get("/api/admin/reporting/dataset", requireAuth, requireRole("ADMIN", "MODERATOR"), async (_request, response, next) => {
   try { response.json({ generatedAt: new Date().toISOString(), data: await getAdminAnalytics() }); }
   catch (error) { next(error); }
+});
+
+app.get("/api/admin/reporting/crystal.xml", requireAuth, requireRole("ADMIN", "MODERATOR"), async (_request, response, next) => {
+  try {
+    response.attachment("EduPathAnalytics.xml").type("application/xml").send(analyticsToCrystalXml(await getAdminAnalytics()));
+  } catch (error) { next(error); }
 });
 
 app.get("/api/admin/reporting/export.csv", requireAuth, requireRole("ADMIN", "MODERATOR"), async (request, response, next) => {

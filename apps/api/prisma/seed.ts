@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
-import { demoCirculars, demoInstitutions, demoPrograms, demoScholarships } from "../src/data/demo-catalog.js";
+import { demoCirculars, demoInstitutions, demoPrograms } from "../src/data/demo-catalog.js";
 import { bangladeshDivisions } from "../src/data/bangladesh-locations.js";
 import { officialSources } from "../src/data/official-sources.js";
 
@@ -136,8 +136,9 @@ async function main() {
     });
     if (includeDemoContent) {
       await prisma.admissionRule.upsert({
-        where: { programId_academicSession: { programId: program.id, academicSession: "2026-27" } },
+        where: { id: `demo_rule_${program.id}` },
         create: {
+          id: `demo_rule_${program.id}`,
           programId: program.id,
           academicSession: "2026-27",
           applicantStage: program.level === "Diploma" ? "SSC" : "HSC",
@@ -190,33 +191,7 @@ async function main() {
       });
     }
 
-    for (const scholarship of demoScholarships) {
-      await prisma.scholarship.upsert({
-        where: { id: scholarship.id },
-        create: {
-          id: scholarship.id,
-          title: scholarship.title,
-          provider: scholarship.provider,
-          description: scholarship.description,
-          institutionId: demoInstitutions.find((item) => item.name === scholarship.institutionName)?.id,
-          eligibility: { minimumGpa: scholarship.minimumGpa, groups: scholarship.groups, levels: scholarship.levels },
-          amountDescription: scholarship.amountDescription,
-          deadline: scholarship.deadline ? new Date(scholarship.deadline) : undefined,
-          sourceUrl: scholarship.sourceUrl,
-          verificationStatus: scholarship.verified ? "VERIFIED" : "PENDING"
-        },
-        update: {
-          title: scholarship.title,
-          provider: scholarship.provider,
-          description: scholarship.description,
-          eligibility: { minimumGpa: scholarship.minimumGpa, groups: scholarship.groups, levels: scholarship.levels },
-          amountDescription: scholarship.amountDescription,
-          deadline: scholarship.deadline ? new Date(scholarship.deadline) : null,
-          sourceUrl: scholarship.sourceUrl,
-          verificationStatus: scholarship.verified ? "VERIFIED" : "PENDING"
-        }
-      });
-    }
+
   }
 
   if (includeDemoContent) {
@@ -258,28 +233,24 @@ async function main() {
   }
 
   let removedCirculars = 0;
-  let removedScholarships = 0;
   let removedAdmissionRules = 0;
   if (repairLegacyDemoData) {
     const circularIds = demoCirculars.map((item) => item.id);
-    const scholarshipIds = demoScholarships.map((item) => item.id);
     const programIds = demoPrograms.map((item) => item.id);
-    await prisma.savedItem.deleteMany({ where: { itemId: { in: [...circularIds, ...scholarshipIds] } } });
-    const [circularCleanup, scholarshipCleanup, admissionRuleCleanup] = await prisma.$transaction([
+    await prisma.savedItem.deleteMany({ where: { itemId: { in: circularIds } } });
+    const [circularCleanup, admissionRuleCleanup] = await prisma.$transaction([
       prisma.circular.deleteMany({ where: { id: { in: circularIds } } }),
-      prisma.scholarship.deleteMany({ where: { id: { in: scholarshipIds } } }),
-      prisma.admissionRule.deleteMany({ where: { programId: { in: programIds }, academicSession: "2026-27" } })
+      prisma.admissionRule.deleteMany({ where: { id: { in: programIds.map(id => `demo_rule_${id}`) } } })
     ]);
     removedCirculars = circularCleanup.count;
-    removedScholarships = scholarshipCleanup.count;
     removedAdmissionRules = admissionRuleCleanup.count;
   }
 
   console.log(`Seeded 8 divisions, 64 districts, ${officialSources.length} official source registries, ${demoInstitutions.length} institutions and ${demoPrograms.length} programs.`);
   if (includeDemoContent) {
-    console.log(`Included ${demoCirculars.length} demo circulars, ${demoScholarships.length} demo scholarships and explicitly requested demo community fixtures.`);
+    console.log(`Included ${demoCirculars.length} demo circulars and explicitly requested demo community fixtures.`);
   } else if (repairLegacyDemoData) {
-    console.log(`Production repair: removed ${removedAdmissionRules} legacy demo admission rules, ${removedCirculars} legacy demo circulars and ${removedScholarships} legacy demo scholarships.`);
+    console.log(`Production repair: removed ${removedAdmissionRules} legacy demo admission rules, ${removedCirculars} legacy demo circulars.`);
   } else {
     console.log("Production-safe default: skipped demo admission rules, tuition ranges, circulars, scholarships, users and community fixtures. Existing records were not deleted; run db:seed:repair explicitly after a verified backup to remove legacy demo data.");
   }

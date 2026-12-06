@@ -17,7 +17,7 @@ function rowsToCsv(rows: Array<Record<string, unknown>>) {
   return [columns.join(","), ...rows.map((row) => columns.map((column) => cell(row[column])).join(","))].join("\r\n");
 }
 
-export function analyticsToCsv(dataset: AnalyticsDataset) {
+function analyticsRows(dataset: AnalyticsDataset) {
   const generatedAt = new Date().toISOString();
   const rows: Array<Record<string, unknown>> = [
     ...Object.entries(dataset.overview).map(([metric, value]) => ({ section: "overview", metric, value, count: "", generatedAt })),
@@ -26,7 +26,21 @@ export function analyticsToCsv(dataset: AnalyticsDataset) {
     ...dataset.topRatedInstitutions.map((item) => ({ section: "top_rating", metric: item.label, value: item.value, count: item.count, generatedAt })),
     ...Object.entries(dataset.activity).map(([metric, value]) => ({ section: "activity", metric, value, count: value, generatedAt }))
   ];
-  return rowsToCsv(rows);
+  return rows;
+}
+
+export function analyticsToCsv(dataset: AnalyticsDataset) {
+  return rowsToCsv(analyticsRows(dataset));
+}
+
+export function analyticsToCrystalXml(dataset: AnalyticsDataset) {
+  const escape = (value: unknown) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  const metrics = analyticsRows(dataset).map(row => {
+    const fields = Object.entries(row).filter(([, value]) => value !== "")
+      .map(([key, value]) => `<${key}>${escape(value)}</${key}>`);
+    return `<Metric>${fields.join("")}</Metric>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?><EduPathAnalytics>${metrics.join("")}</EduPathAnalytics>`;
 }
 
 export function moderationToCsv(reports: Array<Record<string, unknown>>) {

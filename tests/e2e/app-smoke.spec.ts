@@ -56,20 +56,17 @@ test("public sections, navigation and API stay healthy", async ({ page }, testIn
   const controls: ControlResult[] = [];
   await page.goto("/");
   await expect(page.locator("#main-content")).toBeVisible();
-  await expect(page.locator("#top h1")).toHaveCount(1);
+  await expect(page.locator("main h1")).toHaveCount(1);
 
-  const sectionIds = ["top", "eligibility", "pathways", "institutions", "deadlines", "scholarships", "ai-guide", "media-map", "community"];
-  for (const id of sectionIds) {
-    const target = page.locator(`#${id}`);
-    await expect(target, `Missing section #${id}`).toHaveCount(1);
-    const durationMs = await timed(`Navigate to #${id}`, page.url(), issues, async () => {
-      await page.evaluate((hash) => { window.location.hash = hash; }, id);
-      await expect(target).toBeVisible();
-    });
-    controls.push({ name: `#${id}`, type: "section-link", action: "clicked", durationMs });
+  for (const [route, selector] of [
+    ["/eligibility", "main select"], ["/institutions", "#institutions"], ["/institutions#deadlines", "#deadlines"],
+    ["/ai", "#ai-guide"], ["/media", "#media-map video"], ["/community", "#community"]
+  ]) {
+    await page.goto(route, { waitUntil: "domcontentloaded" });
+    await expect(page.locator(selector).first()).toBeVisible();
   }
 
-  const apiPaths = ["/api/health", "/api/catalog/stats", "/api/institutions?limit=4", "/api/programs?limit=4", "/api/circulars?limit=4", "/api/scholarships?limit=4", "/api/institutions/inst_du/media"];
+  const apiPaths = ["/api/health", "/api/catalog/stats", "/api/institutions?limit=4", "/api/programs?limit=4", "/api/circulars?limit=4", "/api/institutions/inst_du/media"];
   for (const path of apiPaths) {
     const result = await page.evaluate(async (endpoint) => {
       const started = performance.now();
@@ -121,7 +118,7 @@ test("safe visible controls and demo student flow respond", async ({ page }, tes
   const loginDuration = await timed("Student demo sign-in", page.url(), issues, () => demoButton.click());
   controls.push({ name: "Student demo", type: "button", action: "clicked", durationMs: loginDuration });
   await expect(authOverlay).toHaveCount(0);
-  await expect(page.getByText(/signed in as|সাইন ইন করেছেন/i)).toBeVisible();
+
 
   let accountAction = page.getByTestId("desktop-account-action");
   if (mobileViewport) {

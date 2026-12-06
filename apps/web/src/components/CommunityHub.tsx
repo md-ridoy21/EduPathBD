@@ -66,7 +66,7 @@ export function CommunityHub({ session, onRequireAuth }: Props) {
     if (!institutionId) return;
     const source = new EventSource(`${API_URL}/api/realtime/institution/${institutionId}`);
     source.addEventListener("connected", () => setRatingConnected(true));
-    source.addEventListener("rating:updated", (event) => setRating(JSON.parse((event as MessageEvent).data) as RatingSummary));
+    source.addEventListener("rating:updated", (event) => setRating(current => ({ ...JSON.parse((event as MessageEvent).data) as RatingSummary, userScore: current.userScore })));
     source.onerror = () => setRatingConnected(false);
     return () => { source.close(); setRatingConnected(false); };
   }, [institutionId]);
@@ -79,7 +79,7 @@ export function CommunityHub({ session, onRequireAuth }: Props) {
     source.addEventListener("comment:created", () => { void loadComments(discussion, page); });
     source.addEventListener("vote:updated", (event) => {
       const vote = JSON.parse((event as MessageEvent).data) as VoteUpdate;
-      setComments((current) => current.map((item) => item.id === vote.commentId ? { ...item, likes: vote.likes, dislikes: vote.dislikes, ...(session ? { userVote: vote.userVote } : {}) } : item));
+      setComments((current) => current.map((item) => item.id === vote.commentId ? { ...item, likes: vote.likes, dislikes: vote.dislikes } : item));
     });
     source.onerror = () => setDiscussionConnected(false);
     return () => { source.close(); setDiscussionConnected(false); };

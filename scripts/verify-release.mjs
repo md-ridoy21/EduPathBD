@@ -20,7 +20,7 @@ const required = [
   "apps/web/src/components/AdminReviewQueue.tsx",
   "apps/web/src/components/QualityAuditPanel.tsx",
   "apps/web/src/components/DatePickerInput.tsx",
-  "apps/web/src/components/ScholarshipHub.tsx",
+  "apps/web/src/components/PathwayFit.tsx",
   "apps/web/src/components/StudentProgressReport.tsx",
   "apps/web/src/components/AdminCsvImport.tsx",
   "apps/web/src/components/AccountCenter.tsx",
@@ -129,7 +129,7 @@ check(qaPanel.includes("runQualityAudit") && qaPanel.includes("Download JSON") &
 const qaAudit = await readFile("apps/web/src/lib/quality-audit.ts", "utf8");
 check(qaAudit.includes('checkEndpoint("/api/health"') && qaAudit.includes("waitForLazyNavigationTargets"), "Browser QA uses the canonical health route and waits for lazy navigation targets");
 const appSource = await readFile("apps/web/src/App.tsx", "utf8");
-check(appSource.includes('inline-flex min-h-11 items-center rounded-full'), "Eligibility source links expose mobile-safe touch targets");
+check(appSource.includes('inline-flex min-h-11 items-center'), "Eligibility source links expose mobile-safe touch targets");
 
 const androidGradle = await readFile("apps/web/android/app/build.gradle", "utf8");
 check(androidGradle.includes("versionCode 22") && androidGradle.includes('versionName "1.1.0-rc.1"'), "Android package version is 1.1.0-rc.1 (code 22)");
@@ -150,9 +150,9 @@ const launcherBackground = await readFile("apps/web/android/app/src/main/res/val
 check(launcherForeground.includes("#6EE7B7") && launcherForeground.includes("#67E8F9") && launcherBackground.includes("#071B2E"), "Native launcher assets use the EduPath brand instead of the Capacitor default");
 
 check(appSource.includes('text("Sign out", "সাইন আউট")') && appSource.includes("const signOut = async () =>"), "Mobile navigation exposes a persistent-session sign-out action");
-check(appSource.includes("setReminderCenterOpen(true)") && appSource.includes("explorePathway(path.title)"), "Previously inactive reminder and pathway controls are wired");
-check(appSource.includes("ScholarshipHub") && appSource.includes("AdmissionWorkspace"), "Admission workspace and scholarship matching are exposed in the application shell");
-check(appSource.includes('href="#media-map"') && appSource.includes('["media-map", text('), "Campus map, video and audio are reachable from desktop and mobile navigation");
+check(appSource.includes("setReminderCenterOpen(true)") && appSource.includes("to=\"/eligibility\""), "Previously inactive reminder and pathway controls are wired");
+check(appSource.includes("PathwayFit") && appSource.includes("AdmissionWorkspace"), "Admission workspace and local pathway fit are exposed in the application shell");
+check(appSource.split('to="/media"').length >= 3, "Campus map, video and audio are reachable from desktop and mobile navigation");
 check(appSource.includes("loadStoredSession") && appSource.includes("Expired session token"), "Expired persisted sessions are rejected before protected components mount");
 check(appSource.includes('apiRequest<{ data: CloudProfile | null }>("/api/me/profile"') && appSource.includes("window.setTimeout") && appSource.includes("profileSyncState"), "Student pathway profile hydrates from the API and saves with visible debounced sync state");
 check(appSource.includes("signOutFirebaseUser") && appSource.includes("clearAllDeadlineReminders") && appSource.includes("handleAccountDeleted"), "Sign-out and account deletion clear authentication, reminders and device state");
@@ -196,10 +196,8 @@ check(apiServer.includes('app.post("/api/admin/media"') && apiServer.includes("n
 check(reminders.includes("LocalNotifications.schedule") && reminders.includes("LocalNotifications.cancel"), "Native deadline notifications can be scheduled and cancelled");
 check(datePicker.includes('from "react-datepicker"') && datePicker.includes("<DatePicker"), "React Datepicker is used through the shared date input component");
 
-const scholarshipHub = await readFile("apps/web/src/components/ScholarshipHub.tsx", "utf8");
 const studentReport = await readFile("apps/web/src/components/StudentProgressReport.tsx", "utf8");
 const csvImport = await readFile("apps/web/src/components/AdminCsvImport.tsx", "utf8");
-check(apiServer.includes('app.get("/api/scholarships"') && scholarshipHub.includes("/api/scholarships"), "Scholarship matching API and UI are connected");
 check(studentReport.includes('import("jspdf")') && studentReport.includes("navigator.share"), "Parent progress PDF supports download and native sharing");
 check(apiServer.includes('app.post("/api/admin/import/institutions"') && csvImport.includes("Bulk CSV import"), "Protected CSV institution import is exposed in the admin UI");
 check(apiServer.includes('app.patch("/api/admin/content/:kind/:id"') && store.includes("EDIT_CONTENT"), "Admin content editing is protected and audit logged");

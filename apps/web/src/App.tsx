@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { ReminderCenter } from "./components/ReminderCenter";
 import { NetworkStatusBanner, SectionLoader } from "./components/AppStatus";
-import { pathways } from "./data/demo";
+import { PathwayFit } from "./components/PathwayFit";
 import { activateDeadlineReminders, clearAllDeadlineReminders } from "./lib/reminders";
 import { signOutFirebaseUser } from "./lib/firebase";
 import { apiRequest } from "./lib/api";
@@ -477,12 +477,12 @@ function App() {
           <div className="hidden items-center gap-3 lg:flex">
             <button type="button" onClick={() => setLocale(locale === "en" ? "bn" : "en")} className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 px-3 text-xs font-black text-slate-200 transition hover:border-emerald-300 hover:text-emerald-300"><Languages size={17} />{locale === "en" ? "বাংলা" : "EN"}</button>
             <button type="button" onClick={() => setReminderCenterOpen(true)} className="grid size-11 place-items-center rounded-full border border-white/15 text-slate-200 transition hover:border-emerald-300 hover:text-emerald-300"><Bell size={18} /></button>
-            {session && <button type="button" onClick={() => setAccountOpen(true)} className="grid size-11 place-items-center rounded-full border border-white/15 text-slate-200 transition hover:border-cyan-300 hover:text-cyan-300"><UserRound size={17} /></button>}
+            {session && <button type="button" data-testid="desktop-account-action" aria-label={text("Account & privacy", "অ্যাকাউন্ট ও প্রাইভেসি")} onClick={() => setAccountOpen(true)} className="grid size-11 place-items-center rounded-full border border-white/15 text-slate-200 transition hover:border-cyan-300 hover:text-cyan-300"><UserRound size={17} /></button>}
             {session && <button type="button" onClick={() => { void signOut(); }} className="grid size-11 place-items-center rounded-full border border-white/15 text-slate-200 transition hover:border-rose-300 hover:text-rose-300"><LogOut size={17} /></button>}
-            <button type="button" onClick={openDashboard} className="min-h-11 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#071b2e] transition hover:bg-emerald-200">{session ? (session.user.role === "STUDENT" ? session.user.displayName : text("Admin dashboard", "অ্যাডমিন ড্যাশবোর্ড")) : text("Sign in", "সাইন ইন")}</button>
+            <button type="button" data-testid="desktop-auth-action" onClick={openDashboard} className="min-h-11 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#071b2e] transition hover:bg-emerald-200">{session ? (session.user.role === "STUDENT" ? session.user.displayName : text("Admin dashboard", "অ্যাডমিন ড্যাশবোর্ড")) : text("Sign in", "সাইন ইন")}</button>
           </div>
 
-          <button type="button" className="grid size-11 touch-manipulation place-items-center rounded-xl border border-white/15 transition active:scale-95 lg:hidden" onClick={() => setMobileMenu((open) => !open)}>
+          <button type="button" data-testid="mobile-navigation-toggle" aria-label={text("Navigation", "নেভিগেশন")} aria-expanded={mobileMenu} className="grid size-11 touch-manipulation place-items-center rounded-xl border border-white/15 transition active:scale-95 lg:hidden" onClick={() => setMobileMenu((open) => !open)}>
             {mobileMenu ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
@@ -497,8 +497,8 @@ function App() {
               <Link className="flex min-h-11 items-center rounded-xl px-3 py-2 hover:bg-white/10" to="/community">{text("Community", "কমিউনিটি")}</Link>
               <button type="button" onClick={() => { setLocale(locale === "en" ? "bn" : "en"); setMobileMenu(false); }} className="mt-2 flex min-h-11 items-center gap-2 rounded-xl border border-white/15 px-3 py-2.5 text-left font-bold"><Languages size={16} />{locale === "en" ? "বাংলায় দেখুন" : "View in English"}</button>
               <button type="button" onClick={() => { setMobileMenu(false); setReminderCenterOpen(true); }} className="mt-2 flex min-h-11 items-center gap-2 rounded-xl border border-white/15 px-3 py-2.5 text-left font-bold"><Bell size={16} />{text("Deadline reminders", "ডেডলাইন রিমাইন্ডার")}</button>
-              <button type="button" onClick={() => { setMobileMenu(false); openDashboard(); }} className="mt-2 min-h-11 rounded-xl bg-white px-3 py-2.5 text-left font-bold text-[#071b2e]">{session ? (session.user.role === "STUDENT" ? text("Open admission workspace", "অ্যাডমিশন ওয়ার্কস্পেস খুলুন") : text("Open admin dashboard", "অ্যাডমিন ড্যাশবোর্ড খুলুন")) : text("Sign in / Register", "সাইন ইন / রেজিস্টার")}</button>
-              {session && <button type="button" onClick={() => { setMobileMenu(false); setAccountOpen(true); }} className="mt-2 flex min-h-11 items-center gap-2 rounded-xl border border-cyan-300/30 px-3 py-2.5 text-left font-bold text-cyan-100"><UserRound size={16} />{text("Account & privacy", "অ্যাকাউন্ট ও প্রাইভেসি")}</button>}
+              <button type="button" data-testid="mobile-auth-action" onClick={() => { setMobileMenu(false); openDashboard(); }} className="mt-2 min-h-11 rounded-xl bg-white px-3 py-2.5 text-left font-bold text-[#071b2e]">{session ? (session.user.role === "STUDENT" ? text("Open admission workspace", "অ্যাডমিশন ওয়ার্কস্পেস খুলুন") : text("Open admin dashboard", "অ্যাডমিন ড্যাশবোর্ড খুলুন")) : text("Sign in / Register", "সাইন ইন / রেজিস্টার")}</button>
+              {session && <button type="button" data-testid="mobile-account-action" onClick={() => { setMobileMenu(false); setAccountOpen(true); }} className="mt-2 flex min-h-11 items-center gap-2 rounded-xl border border-cyan-300/30 px-3 py-2.5 text-left font-bold text-cyan-100"><UserRound size={16} />{text("Account & privacy", "অ্যাকাউন্ট ও প্রাইভেসি")}</button>}
               {session && <button type="button" onClick={() => { void signOut(); }} className="mt-2 flex min-h-11 items-center gap-2 rounded-xl border border-rose-300/40 bg-rose-400/10 px-3 py-2.5 text-left font-bold text-rose-100"><LogOut size={16} />{text("Sign out", "সাইন আউট")}</button>}
             </nav>
           </div>
@@ -615,6 +615,7 @@ function App() {
                     {eligibilityLoading ? <LoaderCircle className="animate-spin" size={17} /> : <Sparkles size={17} />} {eligibilityLoading ? text("Checking verified rules…", "যাচাইকৃত নিয়ম দেখা হচ্ছে…") : text("Generate my pathway", "আমার শিক্ষার পথ তৈরি করুন")}
                   </button>
                   
+                  <PathwayFit level={profile.level} group={profile.group} gpa={profile.level === "SSC" ? profile.sscGpa : profile.hscGpa} target={profile.targetPathway} />
                   {!canSubmit && <p className="mt-2 text-center text-xs text-slate-500">{profileError}</p>}
                   {eligibilityError && <p role="alert" className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-center text-xs font-semibold text-rose-700">{eligibilityError}</p>}
                   
@@ -736,7 +737,7 @@ function App() {
           <Route path="/ai" element={
             <div className="py-10">
               <Suspense fallback={<SectionLoader />}>
-                <AiGuidanceHub session={session} onRequireAuth={() => setAuthOpen(true)} guidanceContext={{ stage: profile.level.toUpperCase() as "SSC" | "HSC" | "DIPLOMA" | "UNDERGRADUATE" | "GRADUATE", districtCode: profile.districtCode || undefined, upazilaCode: profile.upazilaCode || undefined, interests: profile.level === "HSC" ? [profile.targetPathway] : [] }} />
+                <AiGuidanceHub session={session} onRequireAuth={() => setAuthOpen(true)} guidanceContext={{ stage: profile.level.toUpperCase() as "SSC" | "HSC" | "DIPLOMA" | "UNDERGRADUATE" | "GRADUATE", districtCode: profile.districtCode || undefined, interests: profile.level === "HSC" ? [profile.targetPathway] : [] }} />
               </Suspense>
             </div>
           } />
@@ -764,7 +765,7 @@ function App() {
         <AuthModal open={authOpen && !session} onClose={() => setAuthOpen(false)} onAuthenticated={handleAuthenticated} />
         <DeviceCheckModal open={deviceCheckOpen} onClose={() => setDeviceCheckOpen(false)} />
         <ReminderCenter open={reminderCenterOpen} onClose={() => setReminderCenterOpen(false)} />
-        {session && <AccountCenter open={accountOpen} onClose={() => setAccountOpen(false)} session={session} profileSyncState={profileSyncState} onAccountDeleted={handleAccountDeleted} />}
+        {session && <AccountCenter onVerified={handleAuthenticated} open={accountOpen} onClose={() => setAccountOpen(false)} session={session} profileSyncState={profileSyncState} onAccountDeleted={handleAccountDeleted} />}
         {session && (session.user.role === "ADMIN" || session.user.role === "MODERATOR") && <AdminDashboard session={session} open={adminOpen} onClose={() => setAdminOpen(false)} onContentChanged={() => setCatalogRevision((current) => current + 1)} />}
       </Suspense>
     </div>

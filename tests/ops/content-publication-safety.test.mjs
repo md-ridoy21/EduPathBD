@@ -25,12 +25,12 @@ test('public catalog only consumes verified rules and verified scholarship paren
   assert.match(store, /verificationStatus:\s*"VERIFIED" as const[\s\S]*institution:[\s\S]*program:/);
 });
 
-test('admin content lifecycle includes admission rules and scholarships', async () => {
+test('admin content lifecycle includes admission rules and circulars', async () => {
   const store = await read('apps/api/src/data/store.ts');
   const server = await read('apps/api/src/server.ts');
-  assert.match(store, /"ADMISSION_RULE" \| "CIRCULAR" \| "SCHOLARSHIP"/);
+  assert.match(store, /"ADMISSION_RULE" \| "CIRCULAR" \| "MEDIA"/);
   assert.match(server, /ADMISSION_RULE/);
-  assert.match(server, /SCHOLARSHIP/);
+  assert.match(server, /CIRCULAR/);
   assert.match(store, /assertPublishParents/);
 });
 

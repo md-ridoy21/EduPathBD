@@ -665,3 +665,8 @@ model SourceEvidence {
 }
 
 // EDUPATH_ADMISSION_EVIDENCE_V1
+
+model GuideVideo {
+  id      String @id
+  content Bytes
+}
