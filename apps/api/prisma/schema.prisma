@@ -177,6 +177,12 @@ model StudentProfile {
   preferredScope     StudyScope        @default(NATIONWIDE)
   preferredPathways  PathwayCategory[] @default([])
   subjectResults     Json?
+  // নতুন যোগ করা ফিল্ড (Total Marks & PCM)
+  sscTotalMarks      Float?
+  hscTotalMarks      Float?
+  hscPhyMarks        Float?
+  hscChemMarks       Float?
+  hscMathMarks       Float?
   profileCompleted   Int               @default(0)
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
@@ -369,6 +375,9 @@ model AdmissionRule {
   minimumSscGpa        Decimal?           @db.Decimal(3, 2)
   minimumHscGpa        Decimal?           @db.Decimal(3, 2)
   minimumCombinedGpa   Decimal?           @db.Decimal(4, 2)
+  // নতুন যোগ করা ফিল্ড (Cutoff Marks)
+  minimumTotalMarks    Float?
+  minimumPcmMarks      Float?
   requiredSubjects     Json?
   minimumSubjectGrades Json?
   additionalCriteria   String?
