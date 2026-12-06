@@ -5,6 +5,7 @@ import { PrismaClient } from "@prisma/client";
 import { parseCsv } from "../src/import/csv.js";
 
 const historicalNames: Record<string, string> = {
+  "agargaon-taltala-govt-colony-high-school-mohila-college-eiin-108262": "Agargaon Taltala Govt. Colony High School & Mohila College",
   "govt-bangabandhu-college-pallabi-eiin-108211": "Govt. Bangabandhu College (Pallabi)",
   "govt-bangabandhu-college-rupsa-eiin-117393": "Govt. Bangabandhu College (Rupsa)"
 };
