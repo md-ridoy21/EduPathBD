@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
@@ -23,6 +23,8 @@ const javaBinary = firstExisting([
 const javaResult = spawnSync(javaBinary, ["-version"], { encoding: "utf8" });
 const javaOutput = `${javaResult.stdout ?? ""}\n${javaResult.stderr ?? ""}`;
 const javaMajor = Number(javaOutput.match(/version "(\d+)/)?.[1] ?? 0);
+const javac = path.join(path.dirname(existsSync(javaBinary) ? realpathSync(javaBinary) : javaBinary),
+  process.platform === "win32" ? "javac.exe" : "javac");
 const sdkRoot = firstExisting([
   process.env.ANDROID_SDK_ROOT,
   process.env.ANDROID_HOME,
@@ -39,6 +41,7 @@ const androidProject = path.resolve("apps/web/android");
 const checks = [
   { name: "Node.js 22+", ok: Number(process.versions.node.split(".")[0]) >= 22, detail: process.version },
   { name: "Java 21–24", ok: javaMajor >= 21 && javaMajor <= 24, detail: javaMajor ? `Java ${javaMajor} · ${javaBinary}` : "not found" },
+  { name: "Java compiler", ok: existsSync(javac), detail: existsSync(javac) ? javac : "javac missing from the selected Java installation" },
   { name: "Android SDK", ok: Boolean(sdkRoot), detail: sdkRoot ?? "not found" },
   { name: "Android API 36", ok: Boolean(sdkRoot && existsSync(path.join(sdkRoot, "platforms", "android-36"))), detail: "required by compileSdk 36" },
   { name: "Android platform-tools", ok: Boolean(adb), detail: adb ?? "adb not found" },

@@ -74,7 +74,8 @@ const javaHomes = [
 ].filter(Boolean);
 const javaHome = javaHomes.find((candidate) => {
   const binary = path.join(candidate, "bin", process.platform === "win32" ? "java.exe" : "java");
-  const major = existsSync(binary) ? javaMajor(binary) : 0;
+  const compiler = path.join(candidate, "bin", process.platform === "win32" ? "javac.exe" : "javac");
+  const major = existsSync(binary) && existsSync(compiler) ? javaMajor(binary) : 0;
   return major >= 21 && major <= 24;
 });
 if (!javaHome) {
