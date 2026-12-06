@@ -13,6 +13,7 @@ export const recommendationProfileSchema = z.object({
   districtCode: z.string().trim().min(2).max(40).optional(),
   upazilaCode: z.string().trim().min(2).max(40).optional(),
   scope: z.enum(["UPAZILA", "DISTRICT", "NATIONWIDE", "INTERNATIONAL"]).optional(),
+  gender: z.enum(["MALE", "FEMALE"]).optional(),
   pathways: z.array(pathway).max(12).default([]),
   interests: z.array(z.string().trim().min(2).max(80)).max(12).default([]),
   subjectResults: z.record(z.string(), gpa).default({}),
@@ -30,6 +31,11 @@ const defaultPathways: Record<RecommendationProfile["stage"], string[]> = {
   UNDERGRADUATE: ["HIGHER_STUDY", "PROFESSIONAL", "SKILLS_TRAINING"],
   GRADUATE: ["HIGHER_STUDY", "PROFESSIONAL"]
 };
+
+// ছেলে/মেয়েদের কলেজের আলাদা কোনো ফিল্ড ডেটাবেসে নেই, তাই নাম দেখে অনুমান করা হয়।
+// এটা heuristic; ভুল হলে প্রতিষ্ঠানের নাম/ডেটা ঠিক করতে হবে।
+const girlsOnlyName = /\b(?:mohila|mahila|girls?|girl's|women'?s?|female)\b/i;
+const boysOnlyName = /\b(?:boys?|boy's|male)\b/i;
 
 function normalize(value: string) {
   return value.trim().toUpperCase().replace(/[\s-]+/g, "_");
@@ -59,7 +65,8 @@ function evaluateRule(profile: RecommendationProfile, rule: AdmissionRuleRecord)
     const result = profile.subjectResults[subject];
     if (result === undefined || result < minimum) reasons.push(`${subject} grade ${minimum}+ is required`);
   }
-  return reasons.length ? { status: "INELIGIBLE", reasons } : { status: "ELIGIBLE", reasons: [`Matches verified ${rule.academicSession} admission rule`] };
+  const note = "additionalCriteria" in rule && typeof rule.additionalCriteria === "string" && rule.additionalCriteria.trim() ? [`Note: ${rule.additionalCriteria.trim()}`] : [];
+  return reasons.length ? { status: "INELIGIBLE", reasons } : { status: "ELIGIBLE", reasons: [`Matches verified ${rule.academicSession} admission rule`, ...note] };
 }
 
 function locationFit(profile: RecommendationProfile, candidate: RecommendationCandidateRecord, scope: string) {
@@ -78,6 +85,13 @@ export function recommendPrograms(profile: RecommendationProfile, candidates: Re
   const assessed = candidates.map((candidate) => {
     if (candidate.entryStage && normalize(candidate.entryStage) !== profile.stage) return null;
     if (!wantedPathways.has(candidate.pathwayCategory)) return null;
+    // প্রোগ্রামে নির্দিষ্ট গ্রুপ থাকলে, অন্য গ্রুপের শিক্ষার্থীকে দেখানো হবে না
+    if (candidate.availableGroups.length && !candidate.availableGroups.some((group) => normalize(group) === profile.group)) return null;
+    if (profile.stage === "SSC" && profile.gender) {
+      const institutionName = candidate.institution.name;
+      if (profile.gender === "MALE" && girlsOnlyName.test(institutionName)) return null;
+      if (profile.gender === "FEMALE" && boysOnlyName.test(institutionName)) return null;
+    }
     const location = locationFit(profile, candidate, scopeApplied);
     if (!location.included) return null;
     const ruleResults = candidate.admissionRules.map((rule) => evaluateRule(profile, rule));
