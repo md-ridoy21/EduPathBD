@@ -99,6 +99,7 @@ export function removeDeadlineReminder(id: string) {
 }
 
 export async function enableDeadlineReminder(reminder: DeadlineReminder) {
+  if (!(Date.parse(reminder.deadline) > Date.now())) throw new Error("The application deadline has passed.");
   const current = (() => {
     try { return JSON.parse(localStorage.getItem(storageKey) || "[]") as DeadlineReminder[]; }
     catch { return []; }
