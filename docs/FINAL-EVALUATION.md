@@ -36,3 +36,15 @@ Use `bash scripts/audit-catalog-erd.sh` for the read-only database checks. The o
 6. Download Crystal XML from the admin analytics panel. Follow reports/crystal/WINDOWS-EVALUATION.md for the native report.
 
 The institution CSV contains 42 historical reference rows across five districts. They remain drafts until checked against current sources. The repository's BUET scripts and the instructor's rubric do not certify national data completeness. Item 24 has no announced requirement.
+
+## Live provider checks on Ubuntu
+
+After signing in and linking email and phone on a test account, run from the project root:
+
+```bash
+(cd apps/api && NODE_ENV=production DEMO_MODE=false node --import tsx scripts/verify-integrations.ts --exercise-providers)
+```
+
+This uses the existing API environment. It checks the most recently updated locally verified account against Firebase, uploads and removes one temporary PNG in the configured Supabase bucket, and requests one Gemini generation using public institution data. A demo or fallback answer fails the live check. This confirms provider behavior; delivery to a physical phone and inbox still requires the account holder.
+
+The community regression uses two independent Chromium sessions, disposable student accounts and a local PostgreSQL database named `edupath_community_test`. CI builds the app before running `bash scripts/check-community-postgres.sh` with `COMMUNITY_TEST_DATABASE_URL` set to that database. Cloud credentials are unnecessary for this regression.

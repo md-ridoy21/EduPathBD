@@ -5,12 +5,12 @@ This matrix is the source of truth for preventing any teacher requirement from b
 | # | Required feature | EduPath BD implementation | Status |
 |---:|---|---|---|
 | 1 | Scalable PDF ERD | Vector PDF generated from the introspected PostgreSQL schema with fields, keys and relationships | Phase 5 complete |
-| 2 | Real-time comments from own database | PostgreSQL/in-memory repository comments and nested replies; authenticated REST writes with SSE/Socket broadcasts | Implemented; PostgreSQL two-client proof pending |
-| 3 | Like/dislike with live count | One database vote per user/comment; server-calculated totals broadcast live | Implemented; PostgreSQL two-client proof pending |
+| 2 | Real-time comments from own database | PostgreSQL/in-memory repository comments and nested replies; authenticated REST writes with SSE/Socket broadcasts | Two Chromium student sessions tested against PostgreSQL, including reload |
+| 3 | Like/dislike with live count | One database vote per user/comment; server-calculated totals broadcast live | Two Chromium student sessions tested against PostgreSQL, including reload |
 | 4 | Real-time unique username check | 450ms debounced database check plus registration-time reservation, database unique constraint and collision rollback | Implemented and unit-tested; production DB/Firebase proof pending |
 | 5 | Email and phone verification | Firebase email verification plus genuine Firebase Phone Auth OTP; verified email/phone identity synchronizes to PostgreSQL and fictional-number test mode avoids SMS cost | Implemented; external Firebase fictional-number proof pending |
 | 6 | Multiple textboxes/dropdowns | Student profile, eligibility, catalog filters and protected institution/program/circular admin forms | Phase 3 complete |
-| 7 | Real-time rating | One 1–5 institution rating per account with live average, total and distribution | Implemented; PostgreSQL two-client proof pending |
+| 7 | Real-time rating | One 1–5 institution rating per account with live average, total and distribution | Two Chromium student sessions tested against PostgreSQL, including reload |
 | 8 | Pagination | Server-side page pagination with total/page metadata and mobile previous/next controls | Institution/program/circular flow complete |
 | 9 | External audio/video | Privacy-enhanced YouTube iframe plus external/uploaded HTML audio playback | Phase 4 complete |
 | 10 | Maps/location | Interactive Leaflet/React-Leaflet campus map, OpenStreetMap tiles, campus selection and nearest-listed-campus geolocation; optional Google Maps Embed adapter | Implemented and key-free by default |
@@ -20,14 +20,14 @@ This matrix is the source of truth for preventing any teacher requirement from b
 | 14 | Datepicker | React Datepicker powers student deadline ranges and admin start/deadline/exam fields with ordering validation | Implemented |
 | 15 | GSAP/Framer Motion | Framer Motion page, card and results transitions | Foundation complete |
 | 16 | SASS/Tailwind | Tailwind CSS responsive design system | Foundation complete |
-| 17 | Git/Vite workflow | Git repository, npm workspaces, Vite and a single local/CI full-QA command | Local complete; GitHub delivery pending |
+| 17 | Git/Vite workflow | Git repository, npm workspaces, Vite and a single local/CI full-QA command | Local complete; feature-branch CI configured; hosted run pending |
 | 18 | GraphQL/modern API | Apollo GraphQL institution query | Complete and API-verified |
 | 19 | REST/SOAP | Express REST APIs for health, auth, eligibility and protected admin operations; upload/AI routes follow in later phases | Phase 2 foundation verified |
 | 20 | Crystal Report | Protected JSON/CSV, ADO.NET XSD, sample dataset, PostgreSQL views and a C# WinForms Crystal viewer source for the free SAP Visual Studio designer | Integration implemented; final proprietary Windows `.rpt` layout pending |
 | 21 | Modern frontend | React + TypeScript + Capacitor shared Android/iOS/PWA codebase with committed Android and iOS native projects | Android proven; iOS signing still needs macOS/Xcode |
 | 22 | Docker/CI/CD | Committed PostgreSQL migrations, separate migration job, unprivileged read-only API container, Compose readiness checks and GitHub Actions full-QA pipeline | Source implemented; Docker runtime and GitHub green-run evidence pending |
 | 23 | Generative AI | Authenticated Gemini-powered source-aware guidance and circular summaries with stored audit trail and key-free failure fallback | Implemented; live free-key Gemini proof pending |
-| 24 | Additional features | Bangla/English, offline catalog, accessibility, shortlist/comparison, reminders, application/document tracking, scholarship matching, parent PDF report, CSV bulk import, admin editing/moderation/analytics and modular extensions | Professional extras implemented; open for later teacher additions |
+| 24 | Additional features | Bangla/English, offline catalog, accessibility, shortlist/comparison, reminders, application/document tracking, parent PDF report, CSV bulk import, admin editing/moderation/analytics and modular extensions | Professional extras implemented; no separate 24th feature specified |
 
 ## Completion rule
 

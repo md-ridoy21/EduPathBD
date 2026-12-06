@@ -42,3 +42,5 @@ curl -s -X POST http://localhost:4000/api/admin/import/institutions \
 ```
 
 All imported slugs contain `-eiin-<number>`, which makes it easy to find (and remove) them.
+
+The 42 historical college rows now include an institution, education board or government source URL for identity review. Review the EIIN and the current official name before publication. For example, EIIN 117393 appears as Rupsha Government College in the Jashore Board 2026 HSC centre list, while the CSV preserves its historical name. EIIN 108211 is listed as Pallabi Govt. College on the Dhaka Board portal. Source links alone do not verify admission dates, eligibility or fees. The importer fills missing links on matching drafts and preserves existing review decisions.

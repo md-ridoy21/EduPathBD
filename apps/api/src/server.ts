@@ -457,7 +457,9 @@ app.post("/api/institutions/:institutionId/discussion", requireAuth, writeLimite
   const parsed = z.object({ title: z.string().trim().min(5).max(140), body: z.string().trim().min(5).max(1000) }).safeParse(request.body);
   if (!parsed.success) { response.status(400).json({ message: "Invalid discussion", issues: parsed.error.flatten() }); return; }
   try {
-    response.status(201).json(await createInstitutionDiscussion(request.auth!.sub, String(request.params.institutionId), parsed.data.title, parsed.data.body));
+    const post = await createInstitutionDiscussion(request.auth!.sub, String(request.params.institutionId), parsed.data.title, parsed.data.body);
+    broadcast(`institution:${post.institutionId}`, "discussion:available", post);
+    response.status(201).json(post);
   } catch (error) { next(error); }
 });
 

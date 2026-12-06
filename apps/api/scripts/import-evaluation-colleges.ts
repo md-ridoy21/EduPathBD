@@ -12,6 +12,7 @@ try {
   const byName = new Map(districts.map(d => [d.name, d]));
   let added = 0;
   let linked = 0;
+  let sourced = 0;
   await prisma.$transaction(async tx => {
     for (const { id, slug, district, localityName } of campusLocalities) {
       await tx.institution.updateMany({
@@ -20,24 +21,29 @@ try {
       });
     }
     for (const { values, row } of records) {
-      const { name, slug, type, district } = values;
+      const { name, slug, type, district, sourceUrl } = values;
       const place = byName.get(district);
       if (!place || type !== "COLLEGE" || !slug || !name) throw new Error(`Check district or college identity on row ${row}`);
       const location = { districtId: place.id, divisionId: place.divisionId };
       const existing = await tx.institution.findUnique({ where: { slug } });
       if (!existing) {
-        await tx.institution.create({ data: { name, slug, type, district, ...location, verificationStatus: "DRAFT" } });
+        await tx.institution.create({ data: { name, slug, type, district, sourceUrl, ...location, verificationStatus: "DRAFT" } });
         added++;
       } else if (existing.name !== name || existing.type !== type || existing.district !== district ||
           (existing.districtId && existing.districtId !== place.id) || (existing.divisionId && existing.divisionId !== place.divisionId)) {
         throw new Error(`Existing college conflicts with CSV row ${row}: ${slug}`);
-      } else if ((!existing.districtId || !existing.divisionId) && existing.verificationStatus === "DRAFT") {
-        await tx.institution.update({ where: { slug }, data: location });
-        linked++;
+      } else if (existing.verificationStatus === "DRAFT") {
+        const needsLocation = !existing.districtId || !existing.divisionId;
+        const needsSource = !existing.sourceUrl && Boolean(sourceUrl);
+        if (needsLocation || needsSource) {
+          await tx.institution.update({ where: { slug }, data: { ...location, ...(needsSource && { sourceUrl }) } });
+          if (needsLocation) linked++;
+          if (needsSource) sourced++;
+        }
       }
     }
   }, {timeout: 120000});
-  console.log(`Checked ${records.length} colleges. Added ${added} drafts and linked ${linked} existing drafts to their districts.`);
+  console.log(`Checked ${records.length} colleges. Added ${added} drafts and linked ${linked} existing drafts to their districts. Filled ${sourced} missing draft source links.`);
 } finally {
   await prisma.$disconnect();
 }

@@ -36,6 +36,7 @@ try {
     return {
       bundledRecordsPresent: ![missing, conflicts, missingPrograms, missingRules, duplicateRules, missingCirculars].some(list => list.length),
       colleges: { expected: colleges.length, found: rows.length, missing, conflicts,
+        withSourceUrl: rows.filter(row => row.sourceUrl?.trim()).length,
         draft: rows.filter(row => row.verificationStatus === "DRAFT").length,
         verified: rows.filter(row => row.verificationStatus === "VERIFIED").length },
       buet: { session: SESSION, expectedPrograms: DEPARTMENTS.length, expectedRules: DEPARTMENTS.length,

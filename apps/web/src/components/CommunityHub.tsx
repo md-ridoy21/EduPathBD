@@ -11,7 +11,7 @@ import type { CommunityComment, Discussion, RatingSummary, VoteUpdate } from "..
 type Props = { session: AppSession | null; onRequireAuth: () => void };
 export function CommunityHub({ session, onRequireAuth }: Props) {
   const { localeCode, text } = useLocale();
-  const [institutionId, setInstitutionId] = useState("inst_du");
+  const [institutionId, setInstitutionId] = useState("");
   const [communityInstitutions, setCommunityInstitutions] = useState<Array<Pick<Institution, "id" | "name">>>([]);
   const [discussion, setDiscussion] = useState<Discussion | null>(null);
   const [comments, setComments] = useState<CommunityComment[]>([]);
@@ -33,7 +33,7 @@ export function CommunityHub({ session, onRequireAuth }: Props) {
     // প্রথমে GraphQL (/graphql) দিয়ে শুধু id ও name আনা হয়; ব্যর্থ হলে আগের REST API ফলব্যাক
     const applyList = (list: Array<Pick<Institution, "id" | "name">>) => {
       setCommunityInstitutions(list);
-      setInstitutionId((current) => list.some((item) => item.id === current) ? current : list[0]?.id ?? "");
+      setInstitutionId((current) => list.some((item) => item.id === current) ? current : list.find(item => item.id === "inst_du")?.id ?? list[0]?.id ?? "");
     };
     listInstitutionsGql()
       .then((items) => applyList(items.map(({ id, name }) => ({ id, name }))))
@@ -66,6 +66,7 @@ export function CommunityHub({ session, onRequireAuth }: Props) {
     if (!institutionId) return;
     const source = new EventSource(`${API_URL}/api/realtime/institution/${institutionId}`);
     source.addEventListener("connected", () => setRatingConnected(true));
+    source.addEventListener("discussion:available", (event) => setDiscussion(JSON.parse((event as MessageEvent).data) as Discussion));
     source.addEventListener("rating:updated", (event) => setRating(current => ({ ...JSON.parse((event as MessageEvent).data) as RatingSummary, userScore: current.userScore })));
     source.onerror = () => setRatingConnected(false);
     return () => { source.close(); setRatingConnected(false); };

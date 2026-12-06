@@ -2,12 +2,20 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'feat/**']
   pull_request:
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: edupath_community_test
+          POSTGRES_PASSWORD: local_test_password
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,6 +26,10 @@ jobs:
       - run: npm run db:generate
       - run: npx playwright install --with-deps chromium
       - run: npm run release:gate
+      - name: Verify two-browser community updates against PostgreSQL
+        env:
+          COMMUNITY_TEST_DATABASE_URL: postgresql://postgres:local_test_password@127.0.0.1:5432/edupath_community_test
+        run: bash scripts/check-community-postgres.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -26,3 +38,44 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci_database_only
+      DATABASE_URL: postgresql://edupath:ci_database_only@postgres:5432/edupath
+      JWT_SECRET: ci-isolated-disposable-compose-session-key
+      BACKUP_ENCRYPTION_KEY: ci-isolated-disposable-backup-encryption-key
+      WEB_ORIGINS: https://localhost
+      FIREBASE_PROJECT_ID: local-container-test
+      SUPABASE_URL: https://storage.invalid
+      SUPABASE_SECRET_KEY: local-container-test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --wait --wait-timeout 180 api
+      - run: curl -fsS http://127.0.0.1:4000/api/ready
+      - if: always()
+        run: docker compose down -v
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run: npm ci
+      - name: Assemble debug APK for the Android emulator
+        run: npm run android:debug -- --api-url http://10.0.2.2:4000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-emulator-debug
+          path: output/android/*.apk
+          if-no-files-found: error
