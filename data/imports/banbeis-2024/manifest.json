@@ -1,0 +1,9 @@
+{
+  "surveyYear": 2024,
+  "sourcePage": "https://banbeis.gov.bd/pages/files/6919975e933eb65569ddc579",
+  "originalUrl": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-banbeis/2024/12/cb248464f0ed4f99b1e9c83d135a6e92.xlsx",
+  "originalSha256": "bac0fbfdece8afa749f0d60d70bad43ff6dab179ea3a7083bec2e9216a2613a1",
+  "csvSha256": "c741973476e77475e81764c6da52fee3ed19d0f721ec4cc96e06810d6a1d69a5",
+  "expectedRows": 4876,
+  "expectedDistricts": 64
+}
