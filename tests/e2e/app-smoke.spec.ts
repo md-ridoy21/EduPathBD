@@ -156,3 +156,18 @@ test("safe visible controls and demo student flow respond", async ({ page }, tes
   await attachAudit(testInfo, issues, controls);
   expect(issues.filter((item) => item.kind !== "slow"), JSON.stringify(issues, null, 2)).toEqual([]);
 });
+
+test("campus map and audio language controls work independently", async ({ page }) => {
+  await page.goto("/media");
+  const language = page.getByRole("combobox", { name: "Audio language" });
+  await expect(language).toHaveValue("bn");
+  await language.selectOption("en");
+  await expect(language).toHaveValue("en");
+  await page.getByRole("button", { name: "Google Maps", exact: true }).click();
+  const map = page.locator('iframe[title$="Google Maps"]');
+  await expect(map).toHaveAttribute("src", /23\.7338,90\.3929/);
+  await page.getByRole("combobox", { name: "Select campus" }).selectOption("inst_buet");
+  await expect(map).toHaveAttribute("src", /23\.7267,90\.3925/);
+  await language.selectOption("bn");
+  await expect(language).toHaveValue("bn");
+});

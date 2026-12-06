@@ -28,6 +28,7 @@ import {
   disconnectDataStore,
   getAdminStats,
   getAdmissionGuide,
+  hasAdmissionGuide,
   getAdminAnalytics,
   getCatalogStats,
   getCatalogCoverage,
@@ -187,10 +188,21 @@ const institutionTypes = ["SCHOOL", "COLLEGE", "PUBLIC_UNIVERSITY", "PRIVATE_UNI
 const adminContentKinds = ["INSTITUTION", "PROGRAM", "ADMISSION_RULE", "CIRCULAR", "MEDIA"] as const;
 const verificationStatuses = ["DRAFT", "PENDING", "VERIFIED", "OUTDATED", "REJECTED"] as const;
 
+// Prisma offsets are signed 32-bit integers. Keep the offset valid on every page.
+function readPagination(query: { page?: unknown; limit?: unknown }, defaultLimit: number, maxLimit: number) {
+  const integer = (value: unknown, fallback: number) => {
+    if (typeof value !== "string" || !/^-?\d+$/.test(value)) return fallback;
+    const number = Number(value);
+    return Number.isSafeInteger(number) ? Math.max(1, number) : fallback;
+  };
+  const limit = Math.min(maxLimit, integer(query.limit, defaultLimit));
+  const page = Math.min(integer(query.page, 1), Math.floor(2147483647 / limit) + 1);
+  return { page, limit };
+}
+
 app.get("/api/institutions", async (request, response, next) => {
   const search = String(request.query.search ?? "").trim();
-  const page = Math.max(1, Number(request.query.page ?? 1));
-  const limit = Math.min(20, Math.max(1, Number(request.query.limit ?? 10)));
+  const { page, limit } = readPagination(request.query, 10, 20);
   const type = String(request.query.type ?? "") || undefined;
   const district = String(request.query.district ?? "") || undefined;
   const districtCode = String(request.query.districtCode ?? "") || undefined;
@@ -227,15 +239,14 @@ app.get("/api/media/admission-guide.mp4", async (request, response, next) => {
 
 app.get("/api/institutions/:institutionId/media", async (request, response, next) => {
   try {
-    const media = await listVerifiedMedia(String(request.params.institutionId));
-    response.json({ data: await Promise.all(media.map(exposeMediaRecord)), databaseGuide: !config.demoMode });
+    const [media, databaseGuide] = await Promise.all([listVerifiedMedia(String(request.params.institutionId)), hasAdmissionGuide()]);
+    response.json({ data: await Promise.all(media.map(exposeMediaRecord)), databaseGuide });
   }
   catch (error) { next(error); }
 });
 
 app.get("/api/programs", async (request, response, next) => {
-  const page = Math.max(1, Number(request.query.page ?? 1));
-  const limit = Math.min(30, Math.max(1, Number(request.query.limit ?? 10)));
+  const { page, limit } = readPagination(request.query, 10, 30);
   const institutionType = String(request.query.type ?? "") || undefined;
   if (institutionType && !institutionTypes.includes(institutionType as typeof institutionTypes[number])) {
     response.status(400).json({ message: "Invalid institution type" });
@@ -250,8 +261,7 @@ app.get("/api/programs", async (request, response, next) => {
 });
 
 app.get("/api/circulars", async (request, response, next) => {
-  const page = Math.max(1, Number(request.query.page ?? 1));
-  const limit = Math.min(20, Math.max(1, Number(request.query.limit ?? 10)));
+  const { page, limit } = readPagination(request.query, 10, 20);
   const from = request.query.from ? new Date(String(request.query.from)) : undefined;
   const to = request.query.to ? new Date(String(request.query.to)) : undefined;
   if ((from && Number.isNaN(from.getTime())) || (to && Number.isNaN(to.getTime()))) {
@@ -452,8 +462,7 @@ app.post("/api/institutions/:institutionId/discussion", requireAuth, writeLimite
 });
 
 app.get("/api/discussions/:postId/comments", optionalAuth, async (request, response, next) => {
-  const page = Math.max(1, Number(request.query.page ?? 1));
-  const limit = Math.min(50, Math.max(1, Number(request.query.limit ?? 20)));
+  const { page, limit } = readPagination(request.query, 20, 50);
   try {
     const result = await listDiscussionComments(String(request.params.postId), request.auth?.sub, page, limit);
     response.json({ data: result.data, pagination: { page, limit, total: result.total, pages: Math.ceil(result.total / limit) } });

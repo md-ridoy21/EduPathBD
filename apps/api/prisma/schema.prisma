@@ -240,6 +240,7 @@ model Upazila {
 }
 
 model DataSource {
+  scholarships   Scholarship[]
   id             String           @id
   authority      DataAuthority
   name           String
@@ -277,6 +278,7 @@ model DataImportRun {
 }
 
 model Institution {
+  scholarships       Scholarship[]
   id                 String             @id @default(cuid())
   name               String
   slug               String             @unique
@@ -325,6 +327,7 @@ model Institution {
 }
 
 model Program {
+  scholarships       Scholarship[]
   id                 String             @id @default(cuid())
   institutionId      String
   name               String
@@ -396,6 +399,33 @@ model AdmissionRule {
   @@index([institutionId])
   @@index([programId, academicSession])
   @@index([academicSession])
+  @@index([verificationStatus])
+}
+
+model Scholarship {
+  id                 String             @id @default(cuid())
+  institutionId      String?
+  programId          String?
+  dataSourceId       String?
+  sourceRecordId     String?
+  sourceCandidateIds String[]           @default([])
+  sourceEvidence     Json?
+  title              String
+  provider           String
+  description        String?
+  eligibility        Json
+  amountDescription  String?
+  deadline           DateTime?
+  sourceUrl          String
+  verificationStatus VerificationStatus @default(PENDING)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  institution        Institution?       @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+  program            Program?           @relation(fields: [programId], references: [id], onDelete: SetNull)
+  dataSource         DataSource?        @relation(fields: [dataSourceId], references: [id], onDelete: SetNull)
+
+  @@unique([dataSourceId, sourceRecordId])
+  @@index([deadline])
   @@index([verificationStatus])
 }
 

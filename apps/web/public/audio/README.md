@@ -1,9 +1,12 @@
-# Local bilingual admission guide
+# Local admission guides
 
-The application supports a language-aware local recording without pretending that a placeholder is a finished voice asset.
+On Ubuntu install `espeak-ng` and `ffmpeg`. From the repository root run
+`python3 scripts/prepare-guide-audio.py`. This renders the two scripts here
+to Bengali and English MP3 files in `apps/web/src/assets/guides` and adds
+Bengali narration to the seven scenes of the bundled MP4. Vite picks up the
+recordings when building the app. The video is also the input to the existing
+PostgreSQL importer (`cd apps/api && node scripts/import-guide.mjs`).
 
-1. Generate the approved scripts in this directory as `edupath-guide-bn.mp3` and `edupath-guide-en.mp3`.
-2. Set `VITE_GUIDE_AUDIO_BN_URL=/audio/edupath-guide-bn.mp3` and `VITE_GUIDE_AUDIO_EN_URL=/audio/edupath-guide-en.mp3`.
-3. Rebuild the web/Android application.
-
-Selection order is: verified institution recording for the active language, verified global recording, configured local recording, then device speech synthesis.
+The audio card uses the selected language. Verified campus and global audio
+have priority, followed by a configured VITE_GUIDE_AUDIO_BN_URL or
+VITE_GUIDE_AUDIO_EN_URL, then the bundled recording and device speech.

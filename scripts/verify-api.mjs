@@ -45,6 +45,11 @@ try {
   const readiness = await request("/api/ready");
   check(readiness.status === 200 && readiness.body.status === "ready" && readiness.body.dataStore.provider === "demo-memory", "readiness endpoint verifies the active data store");
 
+  const malformedPage = await request("/api/institutions?page=invalid&limit=2.5");
+  check(malformedPage.status === 200 && malformedPage.body.pagination.page === 1 && malformedPage.body.pagination.limit === 10, "malformed catalog pagination uses valid defaults");
+  const emptyGuide = await request("/api/institutions/inst_du/media");
+  check(emptyGuide.body.databaseGuide === false, "demo metadata reports an absent database video");
+
   const catalogStats = await request("/api/catalog/stats");
   check(catalogStats.status === 200 && catalogStats.body.institutions === 9 && catalogStats.body.programs === 17 && catalogStats.body.circulars === 4, "public catalog statistics report real verified records");
 

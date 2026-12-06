@@ -1,5 +1,5 @@
-const SHELL_CACHE = "edupath-shell-v7";
-const ASSET_CACHE = "edupath-assets-v7";
+const SHELL_CACHE = "edupath-shell-v8";
+const ASSET_CACHE = "edupath-assets-v8";
 const SHELL = ["/", "/manifest.webmanifest", "/icon.svg", "/media/edupath-admission-guide-en.mp4"];
 
 self.addEventListener("install", (event) => {
@@ -14,6 +14,11 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/") || url.pathname === "/graphql") return;
+  if (request.headers.has("Range")) {
+    // Let the origin handle seeking online. A cached whole file can still play offline.
+    event.respondWith(fetch(request).catch(async () => (await caches.match(url.pathname)) || Response.error()));
+    return;
+  }
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).then((response) => {
       const copy = response.clone(); caches.open(SHELL_CACHE).then((cache) => cache.put("/", copy)); return response;
@@ -21,7 +26,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   event.respondWith(caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-    if (response.ok) { const copy = response.clone(); caches.open(ASSET_CACHE).then((cache) => cache.put(request, copy)); }
+    if (response.ok && response.status !== 206) { const copy = response.clone(); caches.open(ASSET_CACHE).then((cache) => cache.put(request, copy)); }
     return response;
   })));
 });

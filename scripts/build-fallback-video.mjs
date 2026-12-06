@@ -56,6 +56,7 @@ try {
   const inputs = frames.map(name => `file '${name}'\nduration 9`).join("\n");
   await writeFile(join(directory,"frames.txt"), inputs + `\nfile '${frames.at(-1)}'\n`);
   execFileSync("ffmpeg", ["-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",join(directory,"frames.txt"),"-vf","fps=24","-c:v","libx264","-pix_fmt","yuv420p","-movflags","+faststart",output+".tmp.mp4"]);
+  execFileSync("python3", ["scripts/prepare-guide-audio.py", "--video", output+".tmp.mp4"], { stdio: "inherit" });
   await rename(output+".tmp.mp4", output);
 } finally {
   await browser.close();

@@ -1449,3 +1449,7 @@ export async function disconnectStore() {
 export async function getAdmissionGuide() {
   return prisma?.guideVideo.findUnique({ where: { id: "admission" } });
 }
+
+export async function hasAdmissionGuide() {
+  return Boolean(await prisma?.guideVideo.findUnique({ where: { id: "admission" }, select: { id: true } }));
+}
