@@ -9,6 +9,7 @@
   "scripts": {
     "postinstall": "npm run db:generate",
     "dev": "concurrently -n web,api -c cyan,green \"npm run dev:web\" \"npm run dev:api\"",
+    "dev:all": "concurrently \"npm run dev --prefix apps/api\" \"npm run dev --prefix apps/web\"",
     "dev:web": "npm run dev --workspace @edupath/web",
     "dev:api": "npm run dev --workspace @edupath/api",
     "build": "npm run build --workspaces --if-present",
@@ -52,7 +53,7 @@
   "devDependencies": {
     "@playwright/test": "^1.63.0",
     "better-npm-audit": "^4.2.1",
-    "concurrently": "^10.0.5",
+    "concurrently": "^10.0.7",
     "vite-plugin-qrcode": "^0.4.1"
   }
 }

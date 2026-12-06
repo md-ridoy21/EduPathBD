@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { AppErrorBoundary } from "./components/AppStatus";
 import { QualityAuditPanel } from "./components/QualityAuditPanel";
@@ -15,7 +16,9 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <LocaleProvider>
-      <AppErrorBoundary><App /></AppErrorBoundary>
+      <BrowserRouter>
+        <AppErrorBoundary><App /></AppErrorBoundary>
+      </BrowserRouter>
       <QualityAuditPanel />
     </LocaleProvider>
   </StrictMode>
