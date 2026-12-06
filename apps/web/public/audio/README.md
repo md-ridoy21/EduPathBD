@@ -1,11 +1,11 @@
 # Local admission guides
 
-The walkthrough and both MP3 recordings ship with the project. To regenerate them on Ubuntu, install `espeak-ng` and `ffmpeg`. From the repository root run
-`python3 scripts/prepare-guide-audio.py`. This renders the two scripts here
-to Bengali and English MP3 files in `apps/web/src/assets/guides` and adds
-Bengali narration to the seven scenes of the bundled MP4. Vite picks up the
-recordings when building the app. The video is also the input to the existing
-PostgreSQL importer (`cd apps/api && node scripts/import-guide.mjs`).
+The bundled MP4 contains Bengali narration. Both standalone MP3 recordings ship with the app.
+Rebuilding the video reuses its existing narration. To replace the recordings, run
+`python3 scripts/prepare-guide-audio.py --recordings DIRECTORY` with ffmpeg and ffprobe installed.
+Supply bn.mp3, en.mp3 and seven Bengali clips named scene-1.mp3 through scene-7.mp3,
+each at most nine seconds long. Rebuild the web client and import the updated MP4 from
+apps/api with `node scripts/import-guide.mjs`.
 
 The audio card uses the selected language. Verified campus and global audio
 have priority, followed by a configured VITE_GUIDE_AUDIO_BN_URL or

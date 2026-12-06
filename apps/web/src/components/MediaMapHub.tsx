@@ -63,17 +63,17 @@ export function MediaMapHub({ session, onRequireAuth }: Props) {
       ?? candidates.find((item) => !item.institutionId && item.languageCode === audioLanguage);
   }, [campus.id, audioLanguage, media]);
   const localGuideAudioUrl = (audioLanguage === "bn" ? import.meta.env.VITE_GUIDE_AUDIO_BN_URL : import.meta.env.VITE_GUIDE_AUDIO_EN_URL) || bundledAudio[`../assets/guides/${audioLanguage}.mp3`];
-  const [showCampusVideo, setShowCampusVideo] = useState(false);
-  const [useLocalGuide, setUseLocalGuide] = useState(true);
+  const [playingResource, setPlayingResource] = useState<MediaResource | null>(null);
+  const [useLocalGuide, setUseLocalGuide] = useState<boolean | null>(null);
   const bundledGuide = "/media/edupath-admission-guide-en.mp4";
 
   useEffect(() => {
     let active = true;
     setMediaBusy(true); setMediaError("");
     apiRequest<{ data: MediaResource[]; databaseGuide?: boolean }>(`/api/institutions/${campus.id}/media`).then((result) => {
-      if (active) { setMedia(result.data); setUseLocalGuide(!result.databaseGuide); }
+      if (active) { setMedia(result.data); setUseLocalGuide(current => current ?? !result.databaseGuide); }
     }).catch((error: Error) => {
-      if (active) { setUseLocalGuide(true); setMedia([]); setMediaError(error.message); }
+      if (active) { setUseLocalGuide(current => current ?? true); setMedia([]); setMediaError(error.message); }
     }).finally(() => { if (active) setMediaBusy(false); });
     return () => { active = false; };
   }, [campus.id]);
@@ -141,19 +141,23 @@ export function MediaMapHub({ session, onRequireAuth }: Props) {
     <div className="mt-9 grid gap-5 lg:grid-cols-2">
       <article className="overflow-hidden rounded-[1.7rem] border border-slate-200 bg-slate-50"><div className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"><div><p className="text-xs font-black uppercase tracking-wider text-teal-700">{mapProvider === "google" ? (googleMapsKey ? "Google Maps Embed API" : "Google Maps (embedded)") : mapProvider === "leaflet" ? text("Interactive Leaflet map", "ইন্টারঅ্যাকটিভ Leaflet ম্যাপ") : text("Campus map", "ক্যাম্পাস মানচিত্র")}</p><h3 className="mt-1 text-lg font-black">{campus.name}</h3><p className="mt-1 flex items-center gap-1 text-xs text-slate-500"><MapPin size={13} /> {campus.district}</p><div className="mt-3 flex rounded-lg bg-white p-1 text-[10px] font-black"><button type="button" onClick={() => setMapProvider("leaflet")} className={`min-h-11 rounded-md px-3 py-2 ${mapProvider === "leaflet" ? "bg-[#071b2e] text-white" : "text-slate-500"}`}>Leaflet / OSM</button><button type="button" onClick={() => setMapProvider("google")} className={`min-h-11 rounded-md px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40 ${mapProvider === "google" ? "bg-[#071b2e] text-white" : "text-slate-500"}`}>Google Maps</button></div></div><div className="grid gap-2"><label className="admin-field min-w-56"><span>{text("Select campus", "ক্যাম্পাস নির্বাচন করুন")}</span><select value={campusId} onChange={(event) => { setCampusId(event.target.value); setUserPosition(null); setLocationMessage(""); }}>{campuses.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label><button type="button" onClick={findNearestCampus} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-teal-700"><Crosshair size={15} />{text("Find nearest listed campus", "কাছের তালিকাভুক্ত ক্যাম্পাস")}</button></div></div>{locationMessage && <p role="status" className="mx-5 mb-4 rounded-xl bg-white px-3 py-2 text-xs text-slate-600">{locationMessage}</p>}{!mapProvider ? <p className="p-5 text-sm">{text("Choose Leaflet or Google Maps to load the campus map.", "ক্যাম্পাসের মানচিত্র খুলতে Leaflet বা Google Maps বেছে নিন।")}</p> : mapProvider === "google" && googleMapUrl ? <iframe src={googleMapUrl} className="h-[340px] w-full border-0" loading="lazy" allowFullScreen referrerPolicy="no-referrer-when-downgrade" title={`${campus.name} Google Maps`} /> : <MapContainer key={`${campus.id}-${userPosition?.lat ?? "campus"}`} center={userPosition ? [userPosition.lat, userPosition.lng] : [campus.lat, campus.lng]} zoom={userPosition ? 10 : 15} scrollWheelZoom className="h-[340px] w-full" aria-label={`${campus.name} interactive OpenStreetMap`}><TileLayer attribution='&copy; OpenStreetMap contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" /><CircleMarker center={[campus.lat, campus.lng]} radius={10} pathOptions={{ color: "#0f766e", fillColor: "#34d399", fillOpacity: 0.9 }}><Popup><strong>{campus.name}</strong><br />{campus.district}</Popup></CircleMarker>{userPosition && <CircleMarker center={[userPosition.lat, userPosition.lng]} radius={8} pathOptions={{ color: "#1d4ed8", fillColor: "#60a5fa", fillOpacity: 0.9 }}><Popup>{text("Your approximate location", "আপনার আনুমানিক অবস্থান")}</Popup></CircleMarker>}</MapContainer>}<a href={`https://www.openstreetmap.org/?mlat=${campus.lat}&mlon=${campus.lng}#map=16/${campus.lat}/${campus.lng}`} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-center gap-2 border-t border-slate-200 bg-white p-3 text-xs font-black text-teal-700">{text("Open full map", "সম্পূর্ণ ম্যাপ খুলুন")} <ExternalLink size={13} /></a></article>
 
-      <div className="grid gap-5">
+      <div className="grid gap-5" onPlayCapture={event => {
+        if (!(event.target instanceof HTMLMediaElement)) return;
+        event.currentTarget.querySelectorAll<HTMLMediaElement>("audio, video").forEach(player => {
+          if (player !== event.target && !player.paused) player.pause();
+        });
+      }}>
         <article className="overflow-hidden rounded-[1.7rem] bg-[#071b2e] text-white">
-          {mediaBusy ? <div className="grid aspect-video place-items-center"><LoaderCircle className="animate-spin" aria-label={text("Loading media", "মিডিয়া লোড হচ্ছে")} /></div> : showCampusVideo && video
-            ? <iframe className="aspect-video w-full border-0" src={video.url} title={video.title} allow="encrypted-media; picture-in-picture" allowFullScreen />
+          {useLocalGuide === null ? <div className="grid aspect-video place-items-center"><LoaderCircle className="animate-spin" aria-label={text("Loading media", "মিডিয়া লোড হচ্ছে")} /></div> : playingResource
+            ? <iframe className="aspect-video w-full border-0" src={playingResource.url} title={playingResource.title} allow="encrypted-media; picture-in-picture" allowFullScreen />
             : <video className="aspect-video w-full" controls playsInline preload="metadata"
                 src={useLocalGuide ? bundledGuide : `${API_URL}/api/media/admission-guide.mp4`}
                 onError={() => setUseLocalGuide(true)} />}
           <div className="flex items-start gap-3 p-5"><PlayCircle size={22} /><div>
-            <h3 className="font-black">{showCampusVideo && video ? video.title : text("EduPath admission walkthrough", "EduPath ভর্তি গাইড")}</h3>
+            <h3 className="font-black">{playingResource ? playingResource.title : text("EduPath admission walkthrough", "EduPath ভর্তি গাইড")}</h3>
             <p className="mt-1 text-xs text-slate-300">{text("Follow the profile, eligibility and campus screens.", "প্রোফাইল, যোগ্যতা যাচাই ও ক্যাম্পাস দেখার ধাপগুলো দেখুন।")}</p>
-            {video && !mediaBusy && <button className="mt-3 underline" onClick={() => setShowCampusVideo(!showCampusVideo)}>
-              {showCampusVideo ? text("Watch EduPath guide", "EduPath গাইড দেখুন") : text("Watch published video", "প্রকাশিত ভিডিও দেখুন")}
-            </button>}
+            {playingResource && <button className="mt-3 underline" onClick={() => setPlayingResource(null)}>{text("Watch EduPath guide", "EduPath গাইড দেখুন")}</button>}
+            {video && !mediaBusy && video.url !== playingResource?.url && <button className="mt-3 mx-2 underline" onClick={() => setPlayingResource(video)}>{text("Watch published video", "প্রকাশিত ভিডিও দেখুন")}</button>}
           </div></div>
         </article>
         <article className="rounded-[1.7rem] border border-slate-200 p-5"><div className="flex items-start gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-violet-50 text-violet-700"><FileAudio size={20} /></span><div><h3 className="font-black">{audio?.title ?? text("Campus admission audio guide", "ক্যাম্পাস ভর্তি অডিও গাইড")}</h3><p className="mt-1 text-xs leading-5 text-slate-500">{audio ? text("The best verified recording for the selected institution and app language is loaded.", "নির্বাচিত প্রতিষ্ঠান ও app language-এর জন্য সবচেয়ে উপযুক্ত যাচাইকৃত recording load হয়েছে।") : localGuideAudioUrl ? text("Play the EduPath guide in your selected audio language.", "নিচে নির্বাচিত ভাষায় এডুপাথের ভর্তি গাইড শুনুন।") : text("Until a verified recording is configured, the device reads a relevant institution-specific guide aloud.", "যাচাইকৃত recording configure না হওয়া পর্যন্ত ডিভাইস প্রাসঙ্গিক প্রতিষ্ঠানভিত্তিক গাইড পড়ে শোনাবে।")}</p></div></div><label className="mt-3 flex items-center gap-2 text-sm">{text("Audio language", "অডিওর ভাষা")}<select value={audioLanguage} onChange={event => { setMediaError(""); setAudioPreference(event.target.value === "en" ? "en" : "bn"); }}><option value="bn">বাংলা</option><option value="en">English</option></select></label>{audio ? <audio key={audio.id} src={audio.url} className="mt-4 w-full" controls preload="none" /> : localGuideAudioUrl ? <audio key={`${audioLanguage}-${localGuideAudioUrl}`} src={localGuideAudioUrl} className="mt-4 w-full" controls preload="none" /> : <button type="button" onClick={speakCampusGuide} aria-pressed={speaking} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-violet-50 px-4 py-3 text-xs font-black text-violet-800"><Volume2 size={16} />{speaking ? text("Stop audio guide", "অডিও গাইড বন্ধ করুন") : text("Listen to planning guide", "পরিকল্পনা গাইড শুনুন")}</button>}{mediaError && <p role="alert" className="mt-3 text-xs leading-5 text-rose-700">{mediaError}</p>}<a href={campus.sourceUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 text-xs font-black text-teal-700">{text("Verify on institution website", "প্রতিষ্ঠানের ওয়েবসাইটে যাচাই করুন")} <ExternalLink size={13} /></a></article>
