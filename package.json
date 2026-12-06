@@ -55,5 +55,14 @@
     "better-npm-audit": "^4.2.1",
     "concurrently": "^10.0.7",
     "vite-plugin-qrcode": "^0.4.1"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "^3.22.1",
+      "deepmerge-ts": "^8.0.0"
+    },
+    "@capacitor/cli": {
+      "tar": "^8.0.2"
+    }
   }
 }

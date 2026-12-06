@@ -1,6 +1,6 @@
 # Local admission guides
 
-On Ubuntu install `espeak-ng` and `ffmpeg`. From the repository root run
+The walkthrough and both MP3 recordings ship with the project. To regenerate them on Ubuntu, install `espeak-ng` and `ffmpeg`. From the repository root run
 `python3 scripts/prepare-guide-audio.py`. This renders the two scripts here
 to Bengali and English MP3 files in `apps/web/src/assets/guides` and adds
 Bengali narration to the seven scenes of the bundled MP4. Vite picks up the

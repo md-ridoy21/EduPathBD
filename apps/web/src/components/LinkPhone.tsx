@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { linkWithPhoneNumber, RecaptchaVerifier, type ConfirmationResult } from "firebase/auth";
+import { linkWithPhoneNumber, RecaptchaVerifier, type ConfirmationResult } from "@firebase/auth";
 import { createServerSession } from "../lib/api";
 import { getFirebaseAuth } from "../lib/firebase";
 import { useLocale } from "../lib/locale";

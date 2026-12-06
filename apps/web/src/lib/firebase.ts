@@ -1,5 +1,5 @@
-import { getApp, getApps, initializeApp } from "firebase/app";
-import { getAuth, signOut } from "firebase/auth";
+import { getApp, getApps, initializeApp } from "@firebase/app";
+import { getAuth, signOut } from "@firebase/auth";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,

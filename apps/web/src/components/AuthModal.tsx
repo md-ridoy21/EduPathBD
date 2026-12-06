@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { CheckCircle2, Eye, EyeOff, LoaderCircle, MailCheck, MessageSquareText, Phone, ShieldCheck, UserRound, X, XCircle } from "lucide-react";
-import { createUserWithEmailAndPassword, deleteUser, RecaptchaVerifier, sendEmailVerification, signInWithEmailAndPassword, signInWithPhoneNumber, updateProfile } from "firebase/auth";
-import type { ConfirmationResult } from "firebase/auth";
+import { createUserWithEmailAndPassword, deleteUser, RecaptchaVerifier, sendEmailVerification, signInWithEmailAndPassword, signInWithPhoneNumber, updateProfile } from "@firebase/auth";
+import type { ConfirmationResult } from "@firebase/auth";
 import { API_URL, createServerSession, demoLogin, reserveRegistration } from "../lib/api";
 import { firebaseConfigured, getFirebaseAuth } from "../lib/firebase";
 import { useLocale } from "../lib/locale";

@@ -1,3 +1,4 @@
+import { campusLocalities } from "../src/data/campus-localities.js";
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import { demoCirculars, demoInstitutions, demoPrograms } from "../src/data/demo-catalog.js";
@@ -50,10 +51,12 @@ async function main() {
 
   for (const institution of demoInstitutions) {
     const location = districtLookup.get(institution.district.toLowerCase());
+    const locality = campusLocalities.find(place => place.id === institution.id && place.slug === institution.slug);
     await prisma.institution.upsert({
       where: { id: institution.id },
       create: {
         id: institution.id,
+        ...(locality && { localityType: "CITY_AREA", localityName: locality.localityName }),
         name: institution.name,
         slug: institution.slug,
         type: institution.type,

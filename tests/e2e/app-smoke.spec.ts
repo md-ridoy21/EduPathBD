@@ -161,7 +161,12 @@ test("campus map and audio language controls work independently", async ({ page 
   await page.goto("/media");
   const language = page.getByRole("combobox", { name: "Audio language" });
   await expect(language).toHaveValue("bn");
+  const audio = page.locator("#media-map audio").first();
+  await expect(audio).toHaveAttribute("src", /bn[-.]/);
+  await audio.evaluate(async (element: HTMLAudioElement) => { element.muted = true; await element.play(); });
+  await expect.poll(() => audio.evaluate((element: HTMLAudioElement) => element.currentTime)).toBeGreaterThan(0);
   await language.selectOption("en");
+  await expect(audio).toHaveAttribute("src", /en[-.]/);
   await expect(language).toHaveValue("en");
   await page.getByRole("button", { name: "Google Maps", exact: true }).click();
   const map = page.locator('iframe[title$="Google Maps"]');

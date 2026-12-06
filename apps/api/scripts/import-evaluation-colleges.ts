@@ -1,3 +1,4 @@
+import { campusLocalities } from "../src/data/campus-localities.js";
 import "dotenv/config";
 import { readFile } from "node:fs/promises";
 import { PrismaClient } from "@prisma/client";
@@ -12,6 +13,12 @@ try {
   let added = 0;
   let linked = 0;
   await prisma.$transaction(async tx => {
+    for (const { id, slug, district, localityName } of campusLocalities) {
+      await tx.institution.updateMany({
+        where: { id, slug, district, localityType: null, localityName: null, upazilaId: null },
+        data: { localityType: "CITY_AREA", localityName }
+      });
+    }
     for (const { values, row } of records) {
       const { name, slug, type, district } = values;
       const place = byName.get(district);
