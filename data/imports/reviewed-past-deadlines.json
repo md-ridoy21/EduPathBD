@@ -88,5 +88,145 @@
     "deadline": "2026-04-30",
     "intake": "Admission schedule opening 15 January 2026",
     "reference": "https://www.cbiu.ac.bd/admission"
+  },
+  {
+    "id": "cmug0k1oc00bhov6x8jq6zvo3",
+    "institution": "Premier University",
+    "sourceUrl": "https://www.puc.ac.bd/Home/Events/admission-test-result-and-admission-notice-for-b--sc---engineering--in-cse-program-batch---50th--session--spring--2026--date-of-admission-test-17-08-2026",
+    "excerptSha256": "75b6f43dc33ec16599a3531bcbbcdc86e38ac8cb02f65dffcd3e83e9c975f55a",
+    "reference": "https://www.puc.ac.bd/Home/Events/admission-test-result-and-admission-notice-for-b--sc---engineering--in-cse-program-batch---50th--session--spring--2026--date-of-admission-test-17-08-2026",
+    "intake": "CSE batch 50",
+    "deadline": "2026-09-03",
+    "reason": "Post-test admission window for the selected candidates has closed."
+  },
+  {
+    "id": "cmug0k1oc00biov6xdv017542",
+    "institution": "Premier University",
+    "sourceUrl": "https://www.puc.ac.bd/Home/Events/admission-test-result-and-admission-notice-for-b--sc---engineering--in-cse-program-batch---50th--session--spring--2026--date-of-admission-test-17-08-2026",
+    "excerptSha256": "1c5a7360e5f5e4e2e2b67b0e8de66a3ec298e4992962d72f410f46e22b562776",
+    "reference": "https://www.puc.ac.bd/Home/Events/admission-test-result-and-admission-notice-for-b--sc---engineering--in-cse-program-batch---50th--session--spring--2026--date-of-admission-test-17-08-2026",
+    "intake": "CSE batch 50",
+    "deadline": "2026-09-03",
+    "reason": "Post-test admission window for the selected candidates has closed."
+  },
+  {
+    "id": "cmug0k1oc00bpov6xu2dk1j9z",
+    "institution": "Premier University",
+    "sourceUrl": "https://www.puc.ac.bd/Home/Events/admission-test-result-and-admission-notice-for-b--sc---engineering--in-cse-program-batch---50th--session--spring--2026--date-of-admission-test-17-08-2026",
+    "excerptSha256": "ff9b91f0d18eaa76a208457cd6d509059dad195caf4d962c5ce310bb276581f5",
+    "reference": "https://www.puc.ac.bd/Home/Events/admission-test-result-and-admission-notice-for-b--sc---engineering--in-cse-program-batch---50th--session--spring--2026--date-of-admission-test-17-08-2026",
+    "intake": "CSE batch 50",
+    "deadline": "2026-09-03",
+    "reason": "Post-test admission window for the selected candidates has closed."
+  },
+  {
+    "id": "cmug0k1od00buov6xxp0x5xoe",
+    "institution": "Premier University",
+    "sourceUrl": "https://www.puc.ac.bd/Home/Events/admission-test-result-and-admission-notice-for-b--sc---engineering--in-cse-program-batch---50th--session--spring--2026--date-of-admission-test-17-08-2026",
+    "excerptSha256": "9cd805776d09e3fa240d2811144919ce26c19a9b417a4091289dcca89c52c2f9",
+    "reference": "https://www.puc.ac.bd/Home/Events/admission-test-result-and-admission-notice-for-b--sc---engineering--in-cse-program-batch---50th--session--spring--2026--date-of-admission-test-17-08-2026",
+    "intake": "CSE batch 50",
+    "deadline": "2026-09-03",
+    "reason": "Post-test admission window for the selected candidates has closed."
+  },
+  {
+    "id": "cmug0k1od00bvov6xjbim93hy",
+    "institution": "Premier University",
+    "sourceUrl": "https://www.puc.ac.bd/Home/Events/admission-test-result-and-admission-notice-for-b--sc---engineering--in-cse-program-batch---50th--session--spring--2026--date-of-admission-test-17-08-2026",
+    "excerptSha256": "0e8fbee2624691603bd48dca6d9ac941d0d8ee7fd3ba6daa54d10b899dba870c",
+    "reference": "https://www.puc.ac.bd/Home/Events/admission-test-result-and-admission-notice-for-b--sc---engineering--in-cse-program-batch---50th--session--spring--2026--date-of-admission-test-17-08-2026",
+    "intake": "CSE batch 50",
+    "deadline": "2026-09-03",
+    "reason": "Post-test admission window for the selected candidates has closed."
+  },
+  {
+    "id": "cmug0k1od00bwov6xk05k0v57",
+    "institution": "Premier University",
+    "sourceUrl": "https://www.puc.ac.bd/Home/Events/admission-test-result-and-admission-notice-for-b--sc---engineering--in-cse-program-batch---50th--session--spring--2026--date-of-admission-test-17-08-2026",
+    "excerptSha256": "1c630fb0d56ab013b1a69b68bb2a61b341e8f40dd59af0da2d6bdfbd52524114",
+    "reference": "https://www.puc.ac.bd/Home/Events/admission-test-result-and-admission-notice-for-b--sc---engineering--in-cse-program-batch---50th--session--spring--2026--date-of-admission-test-17-08-2026",
+    "intake": "CSE batch 50",
+    "deadline": "2026-09-03",
+    "reason": "Post-test admission window for the selected candidates has closed."
+  },
+  {
+    "id": "cmug0k1ok00e5ov6x3g4u1181",
+    "institution": "Stamford University Bangladesh",
+    "sourceUrl": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "excerptSha256": "570ec0142ea377167f8c53371606f55ae82c19a81403e7a24016e47c5912c624",
+    "reference": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "intake": "Spring 2022",
+    "archiveAfter": "2026-06-30",
+    "reason": "Historical course calendar; admission test date was unannounced."
+  },
+  {
+    "id": "cmug0k1ok00e6ov6xjura6uuo",
+    "institution": "Stamford University Bangladesh",
+    "sourceUrl": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "excerptSha256": "655481f2197e7168d90206466d4bd90b0a8bbd23f2a966ce65643058b12237cc",
+    "reference": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "intake": "summer 2022",
+    "archiveAfter": "2026-06-30",
+    "reason": "Historical course calendar; admission test date was unannounced."
+  },
+  {
+    "id": "cmug0k1ok00e7ov6x0l6gthzx",
+    "institution": "Stamford University Bangladesh",
+    "sourceUrl": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "excerptSha256": "4fc99d2ff6654a8bff4e1640e162f9a234f0e7799a59fa51208c0275eb285a03",
+    "reference": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "intake": "Spring 2022",
+    "archiveAfter": "2026-06-30",
+    "reason": "Historical course calendar; admission test date was unannounced."
+  },
+  {
+    "id": "cmug0k1ok00e8ov6x2xhg848n",
+    "institution": "Stamford University Bangladesh",
+    "sourceUrl": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "excerptSha256": "7a72d6d392f00b7417241b901fd540096d9f6f66427ede236442b404ba3b62dd",
+    "reference": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "intake": "Spring 2022",
+    "archiveAfter": "2026-06-30",
+    "reason": "Historical course calendar; admission test date was unannounced."
+  },
+  {
+    "id": "cmug0k1ok00e9ov6xd7677q7v",
+    "institution": "Stamford University Bangladesh",
+    "sourceUrl": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "excerptSha256": "470916adf0836224f4becd295c5fde34ba6f52d2f2f038150c7812d3d587de18",
+    "reference": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "intake": "Summer 2025",
+    "archiveAfter": "2026-06-30",
+    "reason": "Historical course calendar; admission test date was unannounced."
+  },
+  {
+    "id": "cmug0k1ok00eaov6x28vvxqx4",
+    "institution": "Stamford University Bangladesh",
+    "sourceUrl": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "excerptSha256": "dc22b710cb0dafe99d6f80094941d66553422c0900c08a90ac61e729bf445ff7",
+    "reference": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "intake": "Summer 2024",
+    "archiveAfter": "2026-06-30",
+    "reason": "Historical course calendar; admission test date was unannounced."
+  },
+  {
+    "id": "cmug0k1ok00ebov6x6z5glduy",
+    "institution": "Stamford University Bangladesh",
+    "sourceUrl": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "excerptSha256": "eff578980c735ccdee69eb341e1e00e515f40a3a51e293307b9d8142f9ff6cc1",
+    "reference": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "intake": "Summer 2025",
+    "archiveAfter": "2026-06-30",
+    "reason": "Historical course calendar; admission test date was unannounced."
+  },
+  {
+    "id": "cmug0k1ol00ecov6xx0rh7yc6",
+    "institution": "Stamford University Bangladesh",
+    "sourceUrl": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "excerptSha256": "54995f611a3cef8dcf91cb5b282c43411783f56a0f09c2006472b84b781b745f",
+    "reference": "https://www.stamforduniversity.edu.bd/index.php/stamford/details/36",
+    "intake": "summer 2023",
+    "archiveAfter": "2026-06-30",
+    "reason": "Historical course calendar; admission test date was unannounced."
   }
 ]

@@ -16,7 +16,7 @@ try {
       if (row.dataset !== "ADMISSION" || row.candidateType !== "DATE_OR_DEADLINE" ||
           row.sourceUrl !== item.sourceUrl || row.institution?.name !== item.institution || row.programId !== null ||
           createHash("sha256").update(row.sourceCandidateText).digest("hex") !== item.excerptSha256 ||
-          !(new Date(item.deadline + "T23:59:59.999+06:00").getTime() < Date.now())) {
+          !(new Date((item.deadline ?? item.archiveAfter) + "T23:59:59.999+06:00").getTime() < Date.now())) {
         throw new Error("Evidence differs from the reviewed deadline: " + item.id);
       }
       if (row.verificationStatus === "OUTDATED") continue;
