@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, ChevronLeft, ChevronRight, Flag, LoaderCircle, MessageCircle, Radio, Reply, Send, Star, ThumbsDown, ThumbsUp, UsersRound, X } from "lucide-react";
 import { API_URL, apiRequest } from "../lib/api";
+import { listInstitutionsGql } from "../lib/graphql";
 import { useLocale } from "../lib/locale";
 import type { AppSession } from "../types/auth";
 import type { Institution, Paginated } from "../types/catalog";
@@ -29,10 +30,18 @@ export function CommunityHub({ session, onRequireAuth }: Props) {
   const connected = ratingConnected || discussionConnected;
 
   useEffect(() => {
-    apiRequest<Paginated<Institution>>("/api/institutions?limit=20").then((result) => {
-      setCommunityInstitutions(result.data.map(({ id, name }) => ({ id, name })));
-      setInstitutionId((current) => result.data.some((item) => item.id === current) ? current : result.data[0]?.id ?? "");
-    }).catch((error: Error) => setMessage(error.message));
+    // প্রথমে GraphQL (/graphql) দিয়ে শুধু id ও name আনা হয়; ব্যর্থ হলে আগের REST API ফলব্যাক
+    const applyList = (list: Array<Pick<Institution, "id" | "name">>) => {
+      setCommunityInstitutions(list);
+      setInstitutionId((current) => list.some((item) => item.id === current) ? current : list[0]?.id ?? "");
+    };
+    listInstitutionsGql()
+      .then((items) => applyList(items.map(({ id, name }) => ({ id, name }))))
+      .catch(() =>
+        apiRequest<Paginated<Institution>>("/api/institutions?limit=20")
+          .then((result) => applyList(result.data.map(({ id, name }) => ({ id, name }))))
+          .catch((error: Error) => setMessage(error.message))
+      );
   }, []);
 
   const loadComments = async (post: Discussion, targetPage = page) => {
