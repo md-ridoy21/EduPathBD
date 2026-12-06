@@ -13,6 +13,7 @@ import { PrismaClient } from "@prisma/client";
 import { INSTITUTION_ID, SESSION, SOURCE_URL, BASE_CRITERIA, DEPARTMENTS } from "./buet-catalog.mjs";
 
 const db = new PrismaClient();
+const repairVerified = process.argv.includes("--repair-verified-biomedical");
 const fillMissing = process.argv.includes("--missing-only");
 try {
   await db.$transaction(async prisma => {
@@ -70,8 +71,9 @@ try {
         sourceUrl: SOURCE_URL
       };
       const existing = await prisma.admissionRule.findFirst({ where: { programId: program.id, academicSession: SESSION } });
-      // Repair only the previous importer’s exact pending Biomedical rule.
-      if (existing?.verificationStatus === "PENDING" && dep.slug === "biomedical-engineering" &&
+      // Only the known legacy shape can be repaired. Verified rows require explicit opt-in.
+      if (existing && (existing.verificationStatus === "PENDING" || (repairVerified && existing.verificationStatus === "VERIFIED")) &&
+          dep.slug === "biomedical-engineering" && existing.institutionId === INSTITUTION_ID &&
           existing.sourceUrl === SOURCE_URL && existing.additionalCriteria === criteria &&
           existing.requiredSubjects.length === 3 && Object.keys(coreGrades).every(s => existing.requiredSubjects.includes(s)) &&
           Object.keys(existing.minimumSubjectGrades ?? {}).length === 3 &&
@@ -79,6 +81,7 @@ try {
         await prisma.admissionRule.update({ where: { id: existing.id }, data: {
           requiredSubjects: data.requiredSubjects, minimumSubjectGrades: grades
         } });
+        console.log("Updated the legacy Biomedical Biology requirement.");
       }
       let ruleNote;
       if (existing && fillMissing) {

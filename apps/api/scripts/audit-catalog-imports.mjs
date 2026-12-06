@@ -31,6 +31,10 @@ try {
       if (!program?.admissionRules.length) missingRules.push(dep.slug);
       if (program?.admissionRules.length > 1) duplicateRules.push(dep.slug);
     }
+    const biomedicalRules = programs.find(p => p.slug === "biomedical-engineering")?.admissionRules ?? [];
+    const biomedicalBiologyMatches = biomedicalRules.length === 1 &&
+      biomedicalRules[0].requiredSubjects.includes("Biology") &&
+      biomedicalRules[0].minimumSubjectGrades?.Biology === 4;
     const missingCirculars = CIRCULARS.filter(c => !circulars.some(row => row.title === c.title)).map(c => c.title);
     const byStatus = { by: ["verificationStatus"], _count: { _all: true } };
     return {
@@ -40,7 +44,7 @@ try {
         draft: rows.filter(row => row.verificationStatus === "DRAFT").length,
         verified: rows.filter(row => row.verificationStatus === "VERIFIED").length },
       buet: { session: SESSION, expectedPrograms: DEPARTMENTS.length, expectedRules: DEPARTMENTS.length,
-        expectedCirculars: CIRCULARS.length, missingPrograms, missingRules, duplicateRules, missingCirculars },
+        biomedicalBiologyMatches, expectedCirculars: CIRCULARS.length, missingPrograms, missingRules, duplicateRules, missingCirculars },
       institutions: await tx.institution.groupBy(byStatus), programs: await tx.program.groupBy(byStatus),
       rules: await tx.admissionRule.groupBy(byStatus), circulars: await tx.circular.groupBy(byStatus),
       evidence: await tx.sourceEvidence.groupBy({ by: ["dataset","verificationStatus"], _count: { _all: true } }),
@@ -50,7 +54,7 @@ try {
     };
   }, { isolationLevel: "RepeatableRead", timeout: 120000 });
   console.log(JSON.stringify(report, null, 2));
-  if (!report.bundledRecordsPresent && process.argv.includes("--require-bundled")) process.exitCode = 1;
+  if ((!report.bundledRecordsPresent || !report.buet.biomedicalBiologyMatches) && process.argv.includes("--require-bundled")) process.exitCode = 1;
 } finally {
   await db.$disconnect();
 }
