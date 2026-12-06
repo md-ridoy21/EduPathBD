@@ -5,7 +5,10 @@ import { Prisma, PrismaClient } from "@prisma/client";
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
 const storageBucket = (process.env.SUPABASE_STORAGE_BUCKET ?? "edupath-media").trim();
 if (!/^[a-z0-9][a-z0-9._-]*$/i.test(storageBucket)) throw new Error("SUPABASE_STORAGE_BUCKET is invalid.");
-const prisma = new PrismaClient();
+// Reserve at most one database session for this read-only audit.
+const auditUrl = new URL(process.env.DATABASE_URL);
+auditUrl.searchParams.set("connection_limit", "1");
+const prisma = new PrismaClient({ datasourceUrl: auditUrl.href });
 const checks = [];
 
 // Older deployments can omit the retired scholarship feature's table.
@@ -27,21 +30,21 @@ async function count(name, severity, sql, message) {
 
 try {
   await prisma.$queryRaw`SELECT 1`;
-  const tableCounts = Object.fromEntries(await Promise.all([
-    ["users", prisma.user.count()],
-    ["institutions", prisma.institution.count()],
-    ["programs", prisma.program.count()],
-    ["circulars", prisma.circular.count()],
-    ["scholarships", legacyScholarshipCount()],
-    ["applications", prisma.application.count()],
-    ["comments", prisma.comment.count()],
-    ["media", prisma.media.count()],
-    ["divisions", prisma.division.count()],
-    ["districts", prisma.district.count()],
-    ["upazilas", prisma.upazila.count()],
-    ["dataSources", prisma.dataSource.count()],
-    ["importRuns", prisma.dataImportRun.count()]
-  ].map(async ([name, promise]) => [name, await promise])));
+  const tableCounts = {
+    users: await prisma.user.count(),
+    institutions: await prisma.institution.count(),
+    programs: await prisma.program.count(),
+    circulars: await prisma.circular.count(),
+    scholarships: await legacyScholarshipCount(),
+    applications: await prisma.application.count(),
+    comments: await prisma.comment.count(),
+    media: await prisma.media.count(),
+    divisions: await prisma.division.count(),
+    districts: await prisma.district.count(),
+    upazilas: await prisma.upazila.count(),
+    dataSources: await prisma.dataSource.count(),
+    importRuns: await prisma.dataImportRun.count()
+  };
 
   await count("rating-score-range", "error", 'SELECT COUNT(*)::int AS count FROM "Rating" WHERE "score" < 1 OR "score" > 5', "Ratings must stay between 1 and 5.");
   await count("application-date-order", "error", 'SELECT COUNT(*)::int AS count FROM "Circular" WHERE "applicationStartsAt" IS NOT NULL AND "applicationEndsAt" < "applicationStartsAt"', "Circular closing dates cannot precede opening dates.");
