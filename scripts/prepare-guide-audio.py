@@ -9,7 +9,7 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parents[1] / "apps/web"
 BUNDLED = WEB / "public/media/edupath-admission-guide-en.mp4"
 FPS = 24
-SCENES = 7
+SCENES = 12
 
 
 def ffmpeg(*args):
@@ -27,14 +27,14 @@ def timing(path):
     if not chapters:  # The original screenshot builder holds each slide for nine seconds.
         return [(9 * i, 9) for i in range(SCENES)]
     if len(chapters) != SCENES:
-        raise ValueError("Expected seven walkthrough chapters")
+        raise ValueError("Expected twelve walkthrough chapters")
     return [(float(c["start_time"]), float(c["end_time"]) - float(c["start_time"])) for c in chapters]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--video", type=Path, default=BUNDLED)
-    parser.add_argument("--recordings", type=Path, help="bn.mp3, en.mp3 and scene-1.mp3 through scene-7.mp3")
+    parser.add_argument("--recordings", type=Path, help="bn.mp3, en.mp3 and scene-1.mp3 through scene-12.mp3")
     args = parser.parse_args()
     video = args.video.resolve()
     source_scenes = timing(video)

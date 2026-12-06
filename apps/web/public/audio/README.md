@@ -3,7 +3,7 @@
 The bundled MP4 contains Bengali narration. Both standalone MP3 recordings ship with the app.
 Rebuilding the video reuses its existing narration. To replace the recordings, run
 `python3 scripts/prepare-guide-audio.py --recordings DIRECTORY` with ffmpeg and ffprobe installed.
-Supply bn.mp3, en.mp3 and seven Bengali clips named scene-1.mp3 through scene-7.mp3,
+Supply bn.mp3, en.mp3 and twelve Bengali clips named scene-1.mp3 through scene-12.mp3,
 one complete narration per scene. Each slide follows its narration length. Rebuild the web client and import the updated MP4 from
 apps/api with `node scripts/import-guide.mjs`.
 
