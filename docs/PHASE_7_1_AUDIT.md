@@ -2,6 +2,8 @@
 
 Audit date: 2026-09-12 (consolidated update)
 
+Historical snapshot: for the 8 December 2026 status, see `docs/FINAL_REQUIREMENTS_EVIDENCE.md` and `docs/REQUIREMENTS_TRACEABILITY.md`. The historical pending rows below are preserved, not current release claims.
+
 This document separates source-code implementation, repeatable demo proof and production integration. A requirement is only `Complete` when the current repository contains the implementation and repeatable evidence. `Implemented — runtime proof pending` means the production path exists but still needs the named free service configured and demonstrated. `Partial` means material work remains.
 
 ## Teacher requirements

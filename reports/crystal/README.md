@@ -23,6 +23,9 @@ All routes require an ADMIN or MODERATOR JWT. This prevents private reporting da
 
 ## Included files
 
+- `EduPathAnalytics.rpt` - native report authored and previewed on Windows
+- `EduPathAnalytics.xml` - dated 16-record aggregate report dataset (not live counters)
+- `EduPathAnalytics-preview.png` - captured Windows designer preview
 - `EduPathAnalytics.xsd` - ADO.NET/Crystal field schema
 - `sample-analytics.csv` - offline designer sample data
 - `edupath_reporting_views.sql` - PostgreSQL views for live Crystal/ODBC reports

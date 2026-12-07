@@ -39,7 +39,7 @@
     "db:restore": "node scripts/database-restore.mjs",
     "db:integrity": "node scripts/database-integrity.mjs",
     "admin:bootstrap": "npm run admin:bootstrap --workspace @edupath/api",
-    "production:integrations-check": "npm run verify:integrations --workspace @edupath/api",
+    "production:integrations-check": "npm run verify:integrations --workspace @edupath/api --",
     "production:runtime-check": "node scripts/verify-production-runtime.mjs",
     "db:seed": "npm run db:seed --workspace @edupath/api",
     "db:seed:demo": "npm run db:seed:demo --workspace @edupath/api",
