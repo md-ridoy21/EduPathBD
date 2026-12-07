@@ -54,6 +54,28 @@ export function AuthModal({ open, onClose, onAuthenticated }: Props) {
   }, [open]);
 
   const firebaseSubmitDisabled = busy || !firebaseConfigured || !email.trim() || password.length < 6 || (mode === "register" && (!displayName.trim() || usernameState !== "available"));
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open || !dialogRef.current) return;
+    const dialog = dialogRef.current;
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialog.querySelector<HTMLElement>("button")?.focus();
+    const containFocus = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const controls = dialog.querySelectorAll<HTMLElement>("button:enabled, input:enabled, a[href], select:enabled, textarea:enabled, [tabindex='0']");
+      const first = controls[0], last = controls[controls.length - 1];
+      if ((event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
+    };
+    dialog.addEventListener("keydown", containFocus);
+    return () => {
+      dialog.removeEventListener("keydown", containFocus);
+      if (trigger?.isConnected && trigger !== document.body) trigger.focus();
+      else document.querySelector<HTMLElement>('[data-testid="mobile-navigation-toggle"]')?.focus();
+    };
+  }, [open]);
   const phoneTestMode = import.meta.env.VITE_FIREBASE_PHONE_TEST_MODE === "true";
 
   useEffect(() => {
@@ -190,7 +212,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: Props) {
 
   return (
     <motion.div data-testid="auth-modal-overlay" className="fixed inset-0 z-[80] grid place-items-center bg-[#041321]/75 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onMouseDown={onClose}>
-          <motion.div role="dialog" aria-modal="true" aria-labelledby="auth-dialog-title" className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-[2rem] bg-white p-6 shadow-2xl sm:p-7" initial={{ y: 24, opacity: 0, scale: .97 }} animate={{ y: 0, opacity: 1, scale: 1 }} onMouseDown={(event) => event.stopPropagation()}>
+          <motion.div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="auth-dialog-title" className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-[2rem] bg-white p-6 shadow-2xl sm:p-7" initial={{ y: 24, opacity: 0, scale: .97 }} animate={{ y: 0, opacity: 1, scale: 1 }} onMouseDown={(event) => event.stopPropagation()}>
             <div className="flex items-start justify-between gap-4">
               <div><span className="text-xs font-black uppercase tracking-[.18em] text-teal-700">{text("Secure access", "নিরাপদ প্রবেশ")}</span><h2 id="auth-dialog-title" className="mt-2 text-2xl font-black">{mode === "login" ? text("Welcome back", "স্বাগতম") : text("Create student account", "শিক্ষার্থী অ্যাকাউন্ট তৈরি করুন")}</h2></div>
               <button type="button" className="grid size-11 place-items-center rounded-xl bg-slate-100" onClick={onClose} aria-label={text("Close", "বন্ধ করুন")}><X size={18} /></button>

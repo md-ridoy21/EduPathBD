@@ -24,7 +24,7 @@ The authoritative 24-item mapping is in `docs/REQUIREMENTS_TRACEABILITY.md`. Pre
 | Intelligence | Trained on-device TensorFlow.js prediction plus source-aware generative AI | Eligibility result and Edu AI result mode/citations |
 | APIs/frontend | REST, GraphQL, React, Tailwind, Framer Motion, Vite and Capacitor | Source tree and live app |
 | Delivery | Git, Docker, CI/CD, offline PWA, accessibility and localization | Commit history, workflow and offline/language demo |
-| Reporting | Parent PDF, protected dataset/CSV, XSD, PostgreSQL views and Crystal Windows viewer source | Plan tab, admin analytics and `reports/crystal` assets |
+| Reporting | Protected dataset/CSV, XSD, PostgreSQL views and Crystal Windows viewer source | Admin analytics and `reports/crystal` assets |
 
 ## Honest external completion points
 

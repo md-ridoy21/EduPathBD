@@ -27,7 +27,7 @@ This matrix is the source of truth for preventing any teacher requirement from b
 | 21 | Modern frontend | React + TypeScript + Capacitor shared Android/iOS/PWA codebase with committed Android and iOS native projects | Android proven; iOS signing still needs macOS/Xcode |
 | 22 | Docker/CI/CD | Committed PostgreSQL migrations, separate migration job, unprivileged read-only API container, Compose readiness checks and GitHub Actions full-QA pipeline | Source implemented; Docker runtime and GitHub green-run evidence pending |
 | 23 | Generative AI | Authenticated Gemini-powered source-aware guidance and circular summaries with stored audit trail and key-free failure fallback | Implemented; live free-key Gemini proof pending |
-| 24 | Additional features | Bangla/English, offline catalog, accessibility, shortlist/comparison, reminders, application/document tracking, parent PDF report, CSV bulk import, admin editing/moderation/analytics and modular extensions | Professional extras implemented; no separate 24th feature specified |
+| 24 | Additional features | Bangla/English, offline catalog, accessibility, shortlist/comparison, reminders, application/document tracking, CSV bulk import, admin editing/moderation/analytics and modular extensions | Professional extras implemented; no separate 24th feature specified |
 
 ## Completion rule
 

@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Bell, Building2, CalendarDays, Check, CheckCircle2, ExternalLink, GitCompareArrows, GraduationCap, Heart, ListChecks, LoaderCircle, MapPin, Search, ShieldCheck, Trash2 } from "lucide-react";
 import { apiRequest } from "../lib/api";
 import { DatePickerInput } from "./DatePickerInput";
-import { StudentProgressReport } from "./StudentProgressReport";
 import { enableDeadlineReminder, getReminderIds } from "../lib/reminders";
 import { useLocale } from "../lib/locale";
 import type { AppSession } from "../types/auth";
@@ -66,7 +65,6 @@ export function AdmissionWorkspace({ session, refreshKey, onRequireAuth }: Props
   const [search, setSearch] = useState("");
   const [type, setType] = useState("");
   const [districtCode, setDistrictCode] = useState("");
-  const [upazilaCode, setUpazilaCode] = useState("");
   const [locations, setLocations] = useState<LocationDivision[]>([]);
   const [page, setPage] = useState(1);
   const [catalog, setCatalog] = useState<Paginated<Institution> | null>(null);
@@ -116,11 +114,9 @@ export function AdmissionWorkspace({ session, refreshKey, onRequireAuth }: Props
         if (search) params.set("search", search);
         if (type) params.set("type", type);
         if (districtCode) params.set("districtCode", districtCode);
-        if (upazilaCode) params.set("upazilaCode", upazilaCode);
         const programParams = new URLSearchParams({ search, limit: "6" });
         if (type) programParams.set("type", type);
         if (districtCode) programParams.set("districtCode", districtCode);
-        if (upazilaCode) programParams.set("upazilaCode", upazilaCode);
         const [institutionsResult, programResult] = await Promise.all([
           apiRequest<Paginated<Institution>>(`/api/institutions?${params}`),
           apiRequest<Paginated<Program>>(`/api/programs?${programParams}`)
@@ -134,7 +130,7 @@ export function AdmissionWorkspace({ session, refreshKey, onRequireAuth }: Props
       }
     }, 350);
     return () => window.clearTimeout(timer);
-  }, [search, type, districtCode, upazilaCode, page, refreshKey]);
+  }, [search, type, districtCode, page, refreshKey]);
 
   useEffect(() => {
     if (!dateFrom || !dateTo || dateFrom > dateTo) {
@@ -161,7 +157,6 @@ export function AdmissionWorkspace({ session, refreshKey, onRequireAuth }: Props
 
   const visibleInstitutions = catalog?.data ?? [];
   const districtOptions = locations.flatMap((division) => division.districts);
-  const upazilaOptions = districtOptions.find((district) => district.code === districtCode)?.upazilas ?? [];
   const toggleCompare = (institution: Institution) => {
     setComparison((current) => {
       if (current.some((item) => item.id === institution.id)) {
@@ -246,18 +241,17 @@ export function AdmissionWorkspace({ session, refreshKey, onRequireAuth }: Props
 
       <AnimatePresence mode="wait">
         {tab === "discover" && <motion.div key="discover" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-          <div className="mt-8 grid gap-3 rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-2 xl:grid-cols-[1fr_210px_180px_180px]">
+          <div className="mt-8 grid gap-3 rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-2 xl:grid-cols-[1fr_210px_180px]">
             <label className="catalog-input"><Search size={17} /><input aria-label={text("Search catalog", "ক্যাটালগ খুঁজুন")} value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder={text("Search institution, program or district", "প্রতিষ্ঠান, প্রোগ্রাম বা জেলা খুঁজুন")} /></label>
             <label className="catalog-input"><Building2 size={17} /><select aria-label={text("Institution type", "প্রতিষ্ঠানের ধরন")} value={type} onChange={(event) => { setType(event.target.value); setPage(1); }}>{institutionTypes.map(([value, label]) => <option key={value} value={value}>{value === "" ? text(label, "সব ধরনের প্রতিষ্ঠান") : label}</option>)}</select></label>
-            <label className="catalog-input"><MapPin size={17} /><select aria-label={text("District", "জেলা")} value={districtCode} onChange={(event) => { setDistrictCode(event.target.value); setUpazilaCode(""); setPage(1); }}><option value="">{text("All districts", "সব জেলা")}</option>{districtOptions.map((district) => <option key={district.code} value={district.code}>{bangla ? district.nameBn : district.name}</option>)}</select></label>
-            <label className="catalog-input"><MapPin size={17} /><select disabled={!districtCode || !upazilaOptions.length} aria-label={text("Upazila", "উপজেলা")} value={upazilaCode} onChange={(event) => { setUpazilaCode(event.target.value); setPage(1); }}><option value="">{upazilaOptions.length ? text("All upazilas", "সব উপজেলা") : text("No verified upazila data", "যাচাইকৃত উপজেলা data নেই")}</option>{upazilaOptions.map((upazila) => <option key={upazila.code} value={upazila.code}>{bangla ? upazila.nameBn : upazila.name}</option>)}</select></label>
+            <label className="catalog-input"><MapPin size={17} /><select aria-label={text("District", "জেলা")} value={districtCode} onChange={(event) => { setDistrictCode(event.target.value); setPage(1); }}><option value="">{text("All districts", "সব জেলা")}</option>{districtOptions.map((district) => <option key={district.code} value={district.code}>{bangla ? district.nameBn : district.name}</option>)}</select></label>
           </div>
 
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {busy ? <div className="col-span-full grid min-h-48 place-items-center"><LoaderCircle className="animate-spin text-teal-700" /></div> : visibleInstitutions.map((institution) => {
               const saved = shortlisted.some((item) => item.id === institution.id);
               const compared = comparison.some((item) => item.id === institution.id);
-              return <article key={institution.id} className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"><div className="flex items-start justify-between gap-4"><span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#eaf7f5] font-black text-teal-800">{institution.name.split(" ").slice(0, 2).map((word) => word[0]).join("")}</span><div className="flex gap-2"><button type="button" aria-label={text(`Compare ${institution.name}`, `${institution.name} তুলনা করুন`)} onClick={() => toggleCompare(institution)} className={`grid size-11 place-items-center rounded-xl border ${compared ? "border-teal-700 bg-teal-700 text-white" : "border-slate-200"}`} title={text("Compare", "তুলনা")}><GitCompareArrows size={16} /></button><button type="button" aria-label={text(`Shortlist ${institution.name}`, `${institution.name} শর্টলিস্ট করুন`)} onClick={() => toggleShortlist(institution)} className={`grid size-11 place-items-center rounded-xl border ${saved ? "border-rose-200 bg-rose-50 text-rose-600" : "border-slate-200"}`} title={text("Shortlist", "শর্টলিস্ট")}><Heart size={16} fill={saved ? "currentColor" : "none"} /></button></div></div><h3 className="mt-4 text-lg font-black leading-6">{institution.name}</h3><p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-600">{institution.description}</p><div className="mt-4 flex flex-wrap gap-2 text-[11px] font-bold"><span className="rounded-full bg-slate-100 px-3 py-1.5">{localizedType(institution.type, bangla)}</span><span className="rounded-full bg-slate-100 px-3 py-1.5">{institution.district}</span><span className="rounded-full bg-slate-100 px-3 py-1.5">{institution.programCount} {text("programs", "প্রোগ্রাম")}</span>{institution.verified && <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1.5 text-emerald-700"><ShieldCheck size={12} /> {text("Verified", "যাচাইকৃত")}</span>}</div>{(institution.websiteUrl || institution.sourceUrl) && <div className="mt-4 flex flex-wrap gap-3 border-t border-slate-100 pt-4">{institution.websiteUrl && <a href={institution.websiteUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-xs font-black text-teal-700">{text("Website", "ওয়েবসাইট")}<ExternalLink size={12} /></a>}{institution.sourceUrl && <a href={institution.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-xs font-black text-slate-600">{text("Official source", "অফিসিয়াল উৎস")}<ExternalLink size={12} /></a>}</div>}</article>;
+              return <article key={institution.id} className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"><div className="flex items-start justify-between gap-4"><span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#eaf7f5] font-black text-teal-800">{institution.name.split(" ").slice(0, 2).map((word) => word[0]).join("")}</span><div className="flex gap-2"><button type="button" aria-label={text(`Compare ${institution.name}`, `${institution.name} তুলনা করুন`)} onClick={() => toggleCompare(institution)} className={`grid size-11 place-items-center rounded-xl border ${compared ? "border-teal-700 bg-teal-700 text-white" : "border-slate-200"}`} aria-pressed={compared} title={text("Compare", "তুলনা")}><GitCompareArrows size={16} /></button><button type="button" aria-label={text(`Shortlist ${institution.name}`, `${institution.name} শর্টলিস্ট করুন`)} onClick={() => toggleShortlist(institution)} className={`grid size-11 place-items-center rounded-xl border ${saved ? "border-rose-200 bg-rose-50 text-rose-600" : "border-slate-200"}`} title={text("Shortlist", "শর্টলিস্ট")}><Heart size={16} fill={saved ? "currentColor" : "none"} /></button></div></div><h3 className="mt-4 text-lg font-black leading-6">{institution.name}</h3><p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-600">{institution.description}</p><div className="mt-4 flex flex-wrap gap-2 text-[11px] font-bold"><span className="rounded-full bg-slate-100 px-3 py-1.5">{localizedType(institution.type, bangla)}</span><span className="rounded-full bg-slate-100 px-3 py-1.5">{institution.district}</span><span className="rounded-full bg-slate-100 px-3 py-1.5">{institution.programCount} {text("programs", "প্রোগ্রাম")}</span>{institution.verified && <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1.5 text-emerald-700"><ShieldCheck size={12} /> {text("Verified", "যাচাইকৃত")}</span>}</div>{(institution.websiteUrl || institution.sourceUrl) && <div className="mt-4 flex flex-wrap gap-3 border-t border-slate-100 pt-4">{institution.websiteUrl && <a href={institution.websiteUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-xs font-black text-teal-700">{text("Website", "ওয়েবসাইট")}<ExternalLink size={12} /></a>}{institution.sourceUrl && <a href={institution.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-xs font-black text-slate-600">{text("Official source", "অফিসিয়াল উৎস")}<ExternalLink size={12} /></a>}</div>}</article>;
             })}
           </div>
           {!busy && !visibleInstitutions.length && <div className="mt-6 rounded-2xl bg-slate-100 p-8 text-center text-sm text-slate-600">{text("No institution matched these filters.", "এই ফিল্টারে কোনো প্রতিষ্ঠান পাওয়া যায়নি।")}</div>}
@@ -273,7 +267,6 @@ export function AdmissionWorkspace({ session, refreshKey, onRequireAuth }: Props
         </motion.div>}
 
         {tab === "plan" && <motion.div key="plan" className="mt-8 grid gap-4" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-          {session && <StudentProgressReport session={session} shortlisted={shortlisted} applications={applications} />}
           {!session ? <EmptyState icon={<ListChecks size={25} />} title={text("Sign in to build your application plan", "আবেদন পরিকল্পনা করতে সাইন ইন করুন")} text={text("Your shortlist, document checklist and progress will stay connected to your verified account.", "শর্টলিস্ট, ডকুমেন্ট চেকলিস্ট ও অগ্রগতি আপনার অ্যাকাউন্টে থাকবে।")} action={<button type="button" onClick={onRequireAuth} className="min-h-11 rounded-xl bg-[#071b2e] px-5 py-3 text-xs font-black text-white">{text("Sign in / Register", "সাইন ইন / নিবন্ধন")}</button>} /> : applications.length ? applications.map((application) => {
             const completed = application.documents.filter((document) => document.isCompleted).length;
             return <article key={application.id} className="rounded-[1.5rem] border border-slate-200 bg-white p-5 sm:p-6"><div className="flex flex-col justify-between gap-4 md:flex-row md:items-start"><div><p className="text-[10px] font-black uppercase tracking-wider text-teal-700">{application.institutionName}</p><h3 className="mt-1 text-lg font-black">{application.programName}</h3><p className="mt-2 text-xs text-slate-500">{text(`Checklist ${completed}/${application.documents.length} complete`, `চেকলিস্ট ${completed}/${application.documents.length} সম্পন্ন`)}</p></div><label className="admin-field min-w-56"><span>{text("Application status", "আবেদনের অবস্থা")}</span><select value={application.status} onChange={(event) => updateStatus(application.id, event.target.value)}>{statuses.map((status) => <option key={status} value={status}>{bangla ? statusBangla[status] ?? friendlyType(status) : friendlyType(status)}</option>)}</select></label></div><div className="mt-5 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-teal-600 transition-all" style={{ width: `${application.documents.length ? (completed / application.documents.length) * 100 : 0}%` }} /></div><div className="mt-5 grid gap-2 sm:grid-cols-2">{application.documents.map((document) => <label key={document.id} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border p-3 text-xs font-bold ${document.isCompleted ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200"}`}><input type="checkbox" checked={document.isCompleted} onChange={(event) => toggleDocument(application, document.id, event.target.checked)} className="size-4 accent-teal-700" />{document.isCompleted ? <CheckCircle2 size={16} /> : <ListChecks size={16} />}{document.title}</label>)}</div></article>;

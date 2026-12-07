@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { Bell, CalendarDays, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getDeadlineReminders, removeDeadlineReminder, type DeadlineReminder } from "../lib/reminders";
@@ -6,6 +7,7 @@ import { useLocale } from "../lib/locale";
 type Props = { open: boolean; onClose: () => void };
 
 export function ReminderCenter({ open, onClose }: Props) {
+  const navigate = useNavigate();
   const { localeCode, text } = useLocale();
   const [reminders, setReminders] = useState<DeadlineReminder[]>(getDeadlineReminders);
 
@@ -27,6 +29,7 @@ export function ReminderCenter({ open, onClose }: Props) {
 
   const goToDeadlines = () => {
     onClose();
+    navigate("/institutions#deadlines");
     window.setTimeout(() => document.querySelector("#deadlines")?.scrollIntoView({ behavior: "smooth" }), 0);
   };
 

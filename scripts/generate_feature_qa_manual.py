@@ -196,7 +196,6 @@ story += [feature_table([
     ("Application tracker", "Program application creates valid status workflow and document checklist.", "Create, advance status, toggle documents, reload.", "Invalid jump, duplicate application or lost checklist."),
     ("Deadline reminders", "Browser/native reminder can schedule and cancel; denied permission degrades safely.", "Allow/deny, schedule near reminder, cancel and restart phone.", "False success, duplicate alert or crash on denial."),
     ("Scholarship matching", "Level/group/GPA query returns verified sourced opportunities and explains match.", "Test high/low GPA and SSC Vocational/HSC groups.", "Unverified result, missing source or same list for all profiles."),
-    ("Parent progress PDF", "Student progress report downloads and shares using native sharing when available.", "Create workflow state, export PDF, inspect totals and share/cancel.", "Wrong student, missing state, unreadable PDF or share crash."),
     ("Career pathway", "Career outcome text and pathway cards connect interests, study options and fit reasons.", "Change interest, open pathways and verify result changes.", "Generic unchanged outcome or misleading job guarantee."),
 ]), PageBreak()]
 
@@ -273,7 +272,6 @@ tech = [
     ("Gemini", "Generative AI", "Source-aware guidance and circular summary; fallback when unavailable."),
     ("Leaflet/OSM", "Maps", "Key-free campus map and device-location comparison."),
     ("Socket.IO/SSE", "Realtime", "Live community, vote and rating updates."),
-    ("jsPDF/html2canvas", "Student reports", "Parent progress PDF generation and sharing."),
     ("React Datepicker", "Dates", "Deadline range and admin admission date inputs."),
     ("Docker/Compose", "Deployment", "PostgreSQL, migration, API and isolated recovery jobs."),
     ("GitHub Actions", "CI", "Generation, QA, E2E and critical audit gates."),
@@ -331,7 +329,7 @@ manual = [
     (6, "Eligibility + ML", "Rules explain eligibility; offline model is deterministic"),
     (7, "Compare/shortlist", "Limits, persistence and account isolation correct"),
     (8, "Applications", "Statuses/checklist/reminders survive reload"),
-    (9, "Scholarship + parent PDF", "Matches are sourced; PDF/share content is accurate"),
+    (9, "Scholarship", "Matches have verified sources"),
     (10, "Community", "Two-session comments/replies/votes/ratings update live"),
     (11, "Media/map/upload", "Verified fallback precedence, location denial and upload errors correct"),
     (12, "AI", "Mode and citations are visible; failure falls back safely"),

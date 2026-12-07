@@ -11,7 +11,7 @@ let sessionExpiryDispatched = false;
 
 function canUsePublicCache(path: string, options: ApiOptions) {
   const method = (options.method ?? "GET").toUpperCase();
-  return method === "GET" && !options.token && ["/api/institutions", "/api/programs", "/api/circulars", "/api/scholarships", "/api/catalog/stats"].some((prefix) => path.startsWith(prefix));
+  return method === "GET" && !options.token && ["/api/institutions", "/api/programs", "/api/circulars", "/api/scholarships", "/api/catalog/stats", "/api/locations"].some((prefix) => path.startsWith(prefix));
 }
 
 function readCached<T>(path: string) {

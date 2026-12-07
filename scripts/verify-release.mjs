@@ -21,7 +21,6 @@ const required = [
   "apps/web/src/components/QualityAuditPanel.tsx",
   "apps/web/src/components/DatePickerInput.tsx",
   "apps/web/src/components/PathwayFit.tsx",
-  "apps/web/src/components/StudentProgressReport.tsx",
   "apps/web/src/components/AdminCsvImport.tsx",
   "apps/web/src/components/AccountCenter.tsx",
   "apps/web/src/model/pathway-fit-model.json",
@@ -119,7 +118,7 @@ const playwrightConfig = await readFile("playwright.config.ts", "utf8");
 check(playwrightConfig.includes("e2eApiPort = 4180") && playwrightConfig.includes("e2eWebPort = 5178") && playwrightConfig.includes("DEMO_MODE=true") && playwrightConfig.includes("reuseExistingServer: false") && playwrightConfig.includes("--strictPort") && e2eSuite.includes("fetch(endpoint)"), "Playwright runs isolated built servers with explicit demo state and same-origin API checks");
 
 const webPackage = JSON.parse(await readFile("apps/web/package.json", "utf8"));
-for (const dependency of ["@tensorflow/tfjs", "react-datepicker", "leaflet", "react-leaflet", "@capacitor/local-notifications", "jspdf"]) {
+for (const dependency of ["@tensorflow/tfjs", "react-datepicker", "leaflet", "react-leaflet", "@capacitor/local-notifications"]) {
   check(Boolean(webPackage.dependencies[dependency]), `${dependency} is an explicit frontend dependency`);
 }
 check(Boolean(webPackage.devDependencies["@capacitor/ios"]), "Capacitor iOS tooling is registered");
@@ -196,9 +195,7 @@ check(apiServer.includes('app.post("/api/admin/media"') && apiServer.includes("n
 check(reminders.includes("LocalNotifications.schedule") && reminders.includes("LocalNotifications.cancel"), "Native deadline notifications can be scheduled and cancelled");
 check(datePicker.includes('from "react-datepicker"') && datePicker.includes("<DatePicker"), "React Datepicker is used through the shared date input component");
 
-const studentReport = await readFile("apps/web/src/components/StudentProgressReport.tsx", "utf8");
 const csvImport = await readFile("apps/web/src/components/AdminCsvImport.tsx", "utf8");
-check(studentReport.includes('import("jspdf")') && studentReport.includes("navigator.share"), "Parent progress PDF supports download and native sharing");
 check(apiServer.includes('app.post("/api/admin/import/institutions"') && csvImport.includes("Bulk CSV import"), "Protected CSV institution import is exposed in the admin UI");
 check(apiServer.includes('app.patch("/api/admin/content/:kind/:id"') && store.includes("EDIT_CONTENT"), "Admin content editing is protected and audit logged");
 

@@ -40,7 +40,7 @@ check(apiPackage.scripts["db:seed"] === "tsx prisma/seed.ts" && apiPackage.scrip
 check((seedScript.match(/sourceUrl: institutionSourceUrl/g) ?? []).length >= 4, "production seed preserves official sources on verified programs and admission rules");
 check(config.includes('gemini-3.5-flash-lite') && server.includes("url: item.sourceUrl"), "AI uses the supported default model and exposes program source links");
 check(apiClient.includes('VITE_API_URL || ""') && vite.includes("preview:") && vite.includes("/socket.io"), "web deployment defaults to same-origin API with local preview proxies");
-check(vite.includes("codeSplitting") && vite.includes("vendor-tensorflow-core") && vite.includes("vendor-jspdf"), "large frontend libraries have explicit bundle groups");
+check(vite.includes("codeSplitting") && vite.includes("vendor-tensorflow-core") && vite.includes("vendor-firebase"), "large frontend libraries have explicit bundle groups");
 check(productionEnv.includes("GENERATE_A_LONG_RANDOM_PASSWORD") && productionEnv.includes("https://app.example.com") && !productionEnv.includes("postgres:postgres"), "production environment template contains placeholders, not usable secrets");
 for (const firebaseVariable of ["VITE_FIREBASE_API_KEY", "VITE_FIREBASE_AUTH_DOMAIN", "VITE_FIREBASE_PROJECT_ID", "VITE_FIREBASE_APP_ID", "VITE_FIREBASE_PHONE_TEST_MODE"]) {
   check(productionEnv.includes(`${firebaseVariable}=`), `production template documents ${firebaseVariable}`);

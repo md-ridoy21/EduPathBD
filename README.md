@@ -23,7 +23,6 @@ EduPath BD is an AI-powered cross-platform education, admission and career decis
 - Nationwide verified-catalog foundation with all 8 divisions and 64 districts
 - Exact SSC upazila/district discovery and nationwide HSC/diploma recommendation scopes
 - Audited official-source CSV imports with provenance, hashes and coverage reporting
-- Parent/guardian PDF progress reports with mobile sharing
 - Admin CSV bulk import and audited content editing
 - React Datepicker, Leaflet map/geolocation and Capacitor local notifications
 - Firebase phone OTP with an explicit no-SMS fictional-number demo mode

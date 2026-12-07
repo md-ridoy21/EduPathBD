@@ -28,7 +28,7 @@ async function scheduleNativeReminder(reminder: DeadlineReminder, requestPermiss
     body: `${reminder.institution}: ${reminder.title}`,
     schedule: { at: new Date(dueAt), allowWhileIdle: true },
     channelId: "deadlines",
-    extra: { reminderId: reminder.id, url: "/#deadlines" }
+    extra: { reminderId: reminder.id, url: "/institutions#deadlines" }
   }] : [];
   if (confirmation) notifications.push({
     id: id + 1,
@@ -36,7 +36,7 @@ async function scheduleNativeReminder(reminder: DeadlineReminder, requestPermiss
     body: `${reminder.institution}: ${new Date(reminder.deadline).toLocaleDateString()}`,
     schedule: { at: new Date(Date.now() + 750), allowWhileIdle: true },
     channelId: "deadlines",
-    extra: { reminderId: reminder.id, url: "/#deadlines" }
+    extra: { reminderId: reminder.id, url: "/institutions#deadlines" }
   });
   if (notifications.length) await LocalNotifications.schedule({ notifications });
   return true;
@@ -44,11 +44,12 @@ async function scheduleNativeReminder(reminder: DeadlineReminder, requestPermiss
 
 async function showReminder(reminder: DeadlineReminder, confirmation = false) {
   if (!("Notification" in window) || !("serviceWorker" in navigator) || Notification.permission !== "granted") return false;
-  const registration = await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.register("/sw.js");
+  const registration = await navigator.serviceWorker.ready;
   await registration.showNotification(confirmation ? "EduPath reminder enabled" : "Admission deadline approaching", {
     body: `${reminder.institution}: deadline ${new Date(reminder.deadline).toLocaleDateString()}`,
     tag: `edupath-${confirmation ? "enabled" : "due"}-${reminder.id}`,
-    data: { url: "/#deadlines" }
+    data: { url: "/institutions#deadlines" }
   });
   return true;
 }
@@ -67,7 +68,7 @@ function scheduleReminder(reminder: DeadlineReminder) {
   if (delay <= 0) {
     void showReminder(reminder).then((shown) => {
       if (shown) { notified.add(reminder.id); localStorage.setItem(notifiedKey, JSON.stringify([...notified])); }
-    });
+    }).catch(() => undefined);
     return;
   }
   const timer = window.setTimeout(() => scheduleReminder(reminder), Math.min(delay, 6 * 60 * 60 * 1000));
@@ -107,7 +108,6 @@ export async function enableDeadlineReminder(reminder: DeadlineReminder) {
   localStorage.setItem(storageKey, JSON.stringify([reminder, ...current.filter((item) => item.id !== reminder.id)]));
   window.dispatchEvent(new CustomEvent("edupath:reminders-changed"));
 
-  scheduleReminder(reminder);
   if (await scheduleNativeReminder(reminder, true, true)) return "notification" as const;
   if (!("Notification" in window) || !("serviceWorker" in navigator)) return "in-app" as const;
   const permission = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;

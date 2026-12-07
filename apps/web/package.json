@@ -16,18 +16,17 @@
   "dependencies": {
     "@capacitor/core": "^8.5.1",
     "@capacitor/local-notifications": "^8.0.0",
+    "@firebase/app": "0.16.2",
+    "@firebase/auth": "1.13.6",
     "@tensorflow/tfjs": "^4.22.0",
     "framer-motion": "^13.2.0",
-    "jspdf": "^4.2.1",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.44.0",
     "react": "^19.3.0",
     "react-datepicker": "^8.7.0",
     "react-dom": "^19.3.0",
     "react-leaflet": "^5.0.0",
-    "react-router-dom": "^7.18.7",
-    "@firebase/app": "0.16.2",
-    "@firebase/auth": "1.13.6"
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
     "@capacitor/android": "^8.5.1",
