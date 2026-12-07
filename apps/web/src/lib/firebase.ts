@@ -11,7 +11,7 @@ const firebaseConfig = {
 export const firebaseConfigured = Object.values(firebaseConfig).every(Boolean);
 
 export function getFirebaseAuth() {
-  if (!firebaseConfigured) throw new Error("Firebase is not configured. Use Demo Access or add the free Firebase web keys.");
+  if (!firebaseConfigured) throw new Error("Firebase is not configured. Configure the Firebase web keys.");
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   return getAuth(app);
 }

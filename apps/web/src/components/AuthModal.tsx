@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { CheckCircle2, Eye, EyeOff, LoaderCircle, MailCheck, MessageSquareText, Phone, ShieldCheck, UserRound, X, XCircle } from "lucide-react";
 import { createUserWithEmailAndPassword, deleteUser, RecaptchaVerifier, sendEmailVerification, signInWithEmailAndPassword, signInWithPhoneNumber, updateProfile } from "@firebase/auth";
 import type { ConfirmationResult } from "@firebase/auth";
-import { API_URL, createServerSession, demoLogin, reserveRegistration } from "../lib/api";
+import { API_URL, apiRequest, createServerSession, demoLogin, reserveRegistration } from "../lib/api";
 import { firebaseConfigured, getFirebaseAuth } from "../lib/firebase";
 import { useLocale } from "../lib/locale";
 import type { AppSession } from "../types/auth";
@@ -34,6 +34,25 @@ export function AuthModal({ open, onClose, onAuthenticated }: Props) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [activeDemo, setActiveDemo] = useState<"student" | "admin" | null>(null); // নতুন স্টেট
+  const [demoEnabled, setDemoEnabled] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setDemoEnabled(false);
+      return;
+    }
+    const controller = new AbortController();
+    apiRequest<{ integrations?: { demoMode?: boolean } }>("/api/health", {
+      signal: controller.signal,
+      cache: "no-store"
+    }).then((health) => {
+      if (!controller.signal.aborted) setDemoEnabled(health.integrations?.demoMode === true);
+    }).catch(() => {
+      if (!controller.signal.aborted) setDemoEnabled(false);
+    });
+    return () => controller.abort();
+  }, [open]);
+
   const firebaseSubmitDisabled = busy || !firebaseConfigured || !email.trim() || password.length < 6 || (mode === "register" && (!displayName.trim() || usernameState !== "available"));
   const phoneTestMode = import.meta.env.VITE_FIREBASE_PHONE_TEST_MODE === "true";
 
@@ -195,18 +214,20 @@ export function AuthModal({ open, onClose, onAuthenticated }: Props) {
               <label className="auth-field"><span>{text("Phone number", "ফোন নম্বর")}</span><div><Phone size={17} /><input type="tel" value={phone} onChange={(event) => setPhone(event.target.value.replace(/[\s()-]/g, ""))} placeholder="+8801XXXXXXXXX" autoComplete="tel" /></div></label>
               {phoneConfirmation && <label className="auth-field"><span>{text("6-digit OTP", "৬ সংখ্যার OTP")}</span><div><MessageSquareText size={17} /><input inputMode="numeric" maxLength={6} value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))} placeholder="123456" autoComplete="one-time-code" /></div></label>}
               <div id="edupath-phone-recaptcha" />
-              <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[11px] leading-5 text-amber-900">{phoneTestMode ? text("Free academic demo mode: use only a fictional phone number and OTP configured in Firebase Console. No SMS is sent.", "ফ্রি academic demo mode: Firebase Console-এ সেট করা fictional phone number ও OTP ব্যবহার করুন। কোনো SMS পাঠানো হয় না।") : text("Real Firebase SMS may require the Blaze billing plan. Email and demo access remain available.", "Real Firebase SMS-এর জন্য Blaze billing লাগতে পারে। Email ও demo access চালু থাকবে।")}</p>
+              <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[11px] leading-5 text-amber-900">{phoneTestMode ? text("Free academic demo mode: use only a fictional phone number and OTP configured in Firebase Console. No SMS is sent.", "ফ্রি academic demo mode: Firebase Console-এ সেট করা fictional phone number ও OTP ব্যবহার করুন। কোনো SMS পাঠানো হয় না।") : text("Enter the verification code sent to your phone.", "আপনার ফোনে পাঠানো যাচাইকরণ কোড লিখুন।")}</p>
             </div>}
 
             {message && <p role="status" aria-live="polite" className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">{message}</p>}
             {authMethod === "email" || mode === "register" ? <button type="button" disabled={firebaseSubmitDisabled} onClick={submitFirebase} className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#071b2e] px-5 py-3.5 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-45">{busy && <LoaderCircle className="animate-spin" size={17} />}{mode === "login" ? text("Sign in securely", "নিরাপদভাবে সাইন ইন") : text("Register & verify email", "নিবন্ধন ও ইমেইল যাচাই")}</button> : <button type="button" disabled={busy || !firebaseConfigured} onClick={phoneConfirmation ? verifyPhoneOtp : sendPhoneOtp} className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#071b2e] px-5 py-3.5 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-45">{busy && <LoaderCircle className="animate-spin" size={17} />}{phoneConfirmation ? text("Verify OTP & sign in", "OTP যাচাই করে সাইন ইন") : text("Request phone OTP", "ফোন OTP নিন")}</button>}
-            {!firebaseConfigured && <p className="mt-2 text-center text-[11px] text-slate-500">{text("Firebase keys are not configured locally. Demo access remains fully testable.", "Firebase key সেট করা নেই; demo access সম্পূর্ণ পরীক্ষা করা যাবে।")}</p>}
+            {!firebaseConfigured && <p className="mt-2 text-center text-[11px] text-slate-500">{text("Firebase sign-in is not configured.", "Firebase সাইন-ইন কনফিগার করা হয়নি।")}</p>}
 
-            <div className="my-5 flex items-center gap-3 text-[10px] font-bold uppercase tracking-wider text-slate-400"><span className="h-px flex-1 bg-slate-200" />{text("Demo access", "ডেমো প্রবেশ")}<span className="h-px flex-1 bg-slate-200" /></div>
-            <div className="grid grid-cols-2 gap-3">
-              <button type="button" onClick={() => submitDemo(false)} disabled={busy} className={`min-h-11 rounded-xl border px-3 py-3 text-xs font-black ${activeDemo === "student" ? "border-teal-200 bg-teal-50 text-teal-800" : "border-slate-200 hover:bg-slate-50"}`}>{text("Student demo", "শিক্ষার্থী ডেমো")}</button>
-              <button type="button" onClick={() => submitDemo(true)} disabled={busy} className={`min-h-11 rounded-xl border px-3 py-3 text-xs font-black ${activeDemo === "admin" ? "border-teal-200 bg-teal-50 text-teal-800" : "border-slate-200 hover:bg-slate-50"}`}>{text("Admin demo", "অ্যাডমিন ডেমো")}</button>
-            </div>
+            {demoEnabled && <>
+              <div className="my-5 flex items-center gap-3 text-[10px] font-bold uppercase tracking-wider text-slate-400"><span className="h-px flex-1 bg-slate-200" />{text("Demo access", "ডেমো প্রবেশ")}<span className="h-px flex-1 bg-slate-200" /></div>
+              <div className="grid grid-cols-2 gap-3">
+                <button type="button" onClick={() => submitDemo(false)} disabled={busy} className={`min-h-11 rounded-xl border px-3 py-3 text-xs font-black ${activeDemo === "student" ? "border-teal-200 bg-teal-50 text-teal-800" : "border-slate-200 hover:bg-slate-50"}`}>{text("Student demo", "শিক্ষার্থী ডেমো")}</button>
+                <button type="button" onClick={() => submitDemo(true)} disabled={busy} className={`min-h-11 rounded-xl border px-3 py-3 text-xs font-black ${activeDemo === "admin" ? "border-teal-200 bg-teal-50 text-teal-800" : "border-slate-200 hover:bg-slate-50"}`}>{text("Admin demo", "অ্যাডমিন ডেমো")}</button>
+              </div>
+            </>}
       </motion.div>
     </motion.div>
   );
