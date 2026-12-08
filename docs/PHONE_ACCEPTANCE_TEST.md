@@ -35,3 +35,7 @@ Critical failures open: ______  Non-critical failures open: ______
 Presentation build accepted: Yes / No
 
 Signature: ______________________________
+
+## Final source retest (8 December 2026)
+
+The above sheet records historical device checks. For source `18f18c3`, record a new device/build/API URL and retest all relevant rows; do not inherit historical Pass as final acceptance. Additional required checks: student verified email login, fresh phone linking/OTP with explicitly labelled fictional-number mode when used, same-account profile/GPA/subject-grade persistence after restart and on another device, and fresh device/in-app QA. Latest CI APK compilation passed, but physical installation and these new checks have not been independently confirmed.

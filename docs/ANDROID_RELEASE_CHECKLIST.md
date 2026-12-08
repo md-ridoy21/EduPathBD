@@ -38,3 +38,7 @@ Publishing is not completely free: development and local APK sharing are free, b
 - PDF/image/audio upload validation, YouTube/audio playback and OpenStreetMap.
 - Turn network off: shell loads, cached public catalogs remain readable and private writes show an error.
 - Rotation, keyboard, screen-reader labels and 360 px-wide layout.
+
+## Final regression build
+
+Application revision `18f18c3` includes reCAPTCHA and student cloud profile frontend fixes, so rebuild the local APK before final physical-device acceptance. CI run 47986476759 passed Android debug compilation (emulator API configuration); do not use the emulator API address on a physical phone. Record the new APK hash and API address, then verify account/profile synchronization, phone OTP, accessibility and device readiness. Do not delete the previous working APK until the new installation is tested.

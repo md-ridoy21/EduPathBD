@@ -47,3 +47,12 @@ NODE_ENV=production DEMO_MODE=false npm run verify:integrations --workspace @edu
 ```
 
 This reads a linked verified account, uploads/reads/removes only a temporary probe image and makes a Gemini request. A fictional Firebase number is valid test-mode evidence, not proof of real SMS delivery. Capture fresh results before claiming live provider completion. Keep the existing APK; physical-device testing and optional Windows viewer runtime remain separate checks. Requirement 24 is not separately specified in the supplied teacher sheet.
+
+## Final application checkpoint — 8 December 2026
+
+- Application source revision: `18f18c317eb6a0bf7a0960ca35188dc5a4acaef3`. [CI run 47986476759](https://github.com/md-ridoy21/EduPathBD/actions/runs/47986476759) passed all three jobs: release gate (including browser E2E and security checks), PostgreSQL two-browser community regression, Docker readiness and Android debug APK compilation/artifact upload.
+- Earlier local QA at `8b837b5` passed 29 API and 31 operations tests and builds. The corrected provider command passed 6/6 live checks at that checkpoint: PostgreSQL, Firebase Admin, linked verified email/phone identity, Supabase upload/sign/read/delete, storage bucket and Gemini generation. These are dated results, not new local runs on the final source.
+- Student registration, email verification, STUDENT role and eligibility UI were demonstrated on the student's laptop. After commit `18f18c3`, the student's screenshot shows Cloud profile: Synced. Local and remote source hashes matched at that check (0 ahead / 0 behind).
+- `e9ed958` fixes reCAPTCHA element reuse in phone linking and phone sign-in. `18f18c3` aligns the student profile payload (interest, GPA, location, subject results) with server validation and adds sign-out accessible naming and a semantic eligibility heading.
+- Still to verify on the final source: fresh OTP after the fix (fictional-number mode is not real SMS), profile persistence across devices and sign-in, fresh in-app quality audit, local APK rebuild/install and physical-device acceptance. The CI APK targets an emulator configuration; use the correct local LAN or HTTPS API URL for the presentation phone.
+- The remaining unspecified course requirement #24, native Windows report reopen/viewer runtime and signed iOS distribution are not claimed as completed. No schema change or database reset was needed for these frontend fixes.

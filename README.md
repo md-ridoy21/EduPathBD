@@ -4,6 +4,9 @@ EduPath BD is an AI-powered cross-platform education, admission and career decis
 
 ## Current milestone
 
+Final application checkpoint (8 December 2026): source `18f18c3`, [passing CI run 47986476759](https://github.com/md-ridoy21/EduPathBD/actions/runs/47986476759), earlier local QA 60/60 and live integrations 6/6, student registration/email verification and cloud profile sync demonstrated on the laptop. Latest phone OTP, physical-device acceptance and in-app QA retest remain separate checks. See [final evidence](docs/FINAL_REQUIREMENTS_EVIDENCE.md) for precise scope.
+
+
 - Android v1.1.0-rc.1 release tooling with environment doctor, safe API injection, APK hash and optional ADB install
 - Registration-time username reservation, content-signature upload validation and clean empty-community states
 - Reproducible PostgreSQL migrations with a separate production migration job, explicit opt-in seeding and full-QA GitHub Actions gate

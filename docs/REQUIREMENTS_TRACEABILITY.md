@@ -7,8 +7,8 @@ This matrix is the source of truth for preventing any teacher requirement from b
 | 1 | Scalable PDF ERD | Vector PDF generated from the introspected PostgreSQL schema with fields, keys and relationships | Phase 5 complete |
 | 2 | Real-time comments from own database | PostgreSQL/in-memory repository comments and nested replies; authenticated REST writes with SSE/Socket broadcasts | Two Chromium student sessions tested against PostgreSQL, including reload |
 | 3 | Like/dislike with live count | One database vote per user/comment; server-calculated totals broadcast live | Two Chromium student sessions tested against PostgreSQL, including reload |
-| 4 | Real-time unique username check | 450ms debounced database check plus registration-time reservation, database unique constraint and collision rollback | Implemented and unit-tested; PostgreSQL/Firebase connectivity passed locally; live registration demonstration pending |
-| 5 | Email and phone verification | Firebase email verification plus genuine Firebase Phone Auth OTP; verified email/phone identity synchronizes to PostgreSQL and fictional-number test mode avoids SMS cost | Implemented; Firebase Admin connectivity passed locally; linked email/phone identity exercise pending |
+| 4 | Real-time unique username check | 450ms debounced database check plus registration-time reservation, database unique constraint and collision rollback | Implemented; laptop registration and username availability demonstrated |
+| 5 | Email and phone verification | Firebase email verification plus genuine Firebase Phone Auth OTP; verified email/phone identity synchronizes to PostgreSQL and fictional-number test mode avoids SMS cost | Live linked identity probe passed; laptop email verification demonstrated; fresh post-fix OTP and actual SMS delivery remain unverified |
 | 6 | Multiple textboxes/dropdowns | Student profile, eligibility, catalog filters and protected institution/program/circular admin forms | Phase 3 complete |
 | 7 | Real-time rating | One 1–5 institution rating per account with live average, total and distribution | Two Chromium student sessions tested against PostgreSQL, including reload |
 | 8 | Pagination | Server-side page pagination with total/page metadata and mobile previous/next controls | Institution/program/circular flow complete |
@@ -16,7 +16,7 @@ This matrix is the source of truth for preventing any teacher requirement from b
 | 10 | Maps/location | Interactive Leaflet/React-Leaflet campus map, OpenStreetMap tiles, campus selection and nearest-listed-campus geolocation; Google Maps Embed API and key-free Google Maps iframe | Source verified; key-free Google iframe available; classroom device/network demonstration pending |
 | 11 | Session/JWT | Firebase ID token verification followed by short-lived app JWT; student/moderator/admin backend authorization | Phase 2 complete |
 | 12 | On-device prediction | Trained TensorFlow.js dense model with committed weights runs entirely in the device WebView; verified database admission rules remain authoritative | Implemented, trained and model-verified |
-| 13 | Cloud file upload/display | Authenticated PDF/image/audio size, base64 and binary-signature validation with Supabase Storage adapter and demo preview fallback | Implemented and API-tested; live bucket access passed locally; upload/readback exercise pending |
+| 13 | Cloud file upload/display | Authenticated PDF/image/audio size, base64 and binary-signature validation with Supabase Storage adapter and demo preview fallback | Live upload/sign/read/delete probe passed; laptop cloud upload demonstrated |
 | 14 | Datepicker | React Datepicker powers student deadline ranges and admin start/deadline/exam fields with ordering validation | Implemented |
 | 15 | GSAP/Framer Motion | Framer Motion page, card and results transitions | Foundation complete |
 | 16 | SASS/Tailwind | Tailwind CSS responsive design system | Foundation complete |
@@ -24,9 +24,9 @@ This matrix is the source of truth for preventing any teacher requirement from b
 | 18 | GraphQL/modern API | Apollo GraphQL institution query | Complete and API-verified |
 | 19 | REST/SOAP | Express REST APIs for health, auth, eligibility and protected admin operations; upload/AI routes follow in later phases | Phase 2 foundation verified |
 | 20 | Crystal Report | Protected JSON/CSV, ADO.NET XSD, sample dataset, PostgreSQL views and a C# WinForms Crystal viewer source for the free SAP Visual Studio designer | Native `.rpt` authored on Windows, preview captured and report/XML committed; local static checks passed; Windows reopen/viewer runtime not reverified |
-| 21 | Modern frontend | React + TypeScript + Capacitor shared Android/iOS/PWA codebase with committed Android and iOS native projects | Android proven; iOS signing still needs macOS/Xcode |
-| 22 | Docker/CI/CD | Committed PostgreSQL migrations, separate migration job, unprivileged read-only API container, Compose readiness checks and GitHub Actions full-QA pipeline | GitHub CI run 47797386647 passed Docker readiness, release gate and Android compilation |
-| 23 | Generative AI | Authenticated Gemini-powered source-aware guidance and circular summaries with stored audit trail and key-free failure fallback | Implemented; live Gemini generation exercise pending |
+| 21 | Modern frontend | React + TypeScript + Capacitor shared Android/iOS/PWA codebase with committed Android and iOS native projects | Android debug build passed CI; final physical-device rebuild/retest pending; iOS signing needs macOS/Xcode |
+| 22 | Docker/CI/CD | Committed PostgreSQL migrations, separate migration job, unprivileged read-only API container, Compose readiness checks and GitHub Actions full-QA pipeline | GitHub CI run 47986476759 passed release gate, PostgreSQL community regression, Docker and Android compilation |
+| 23 | Generative AI | Authenticated Gemini-powered source-aware guidance and circular summaries with stored audit trail and key-free failure fallback | Live Gemini generation probe and laptop response demonstrated |
 | 24 | Additional features | Bangla/English, offline catalog, accessibility, shortlist/comparison, reminders, application/document tracking, CSV bulk import, admin editing/moderation/analytics and modular extensions | Professional extras implemented; no separate 24th feature specified |
 
 ## Completion rule
@@ -88,3 +88,7 @@ The current presentation checklist is in `docs/FINAL_REQUIREMENTS_EVIDENCE.md`. 
 - Safe build automation prevents the physical-phone `localhost` mistake, creates a versioned APK/hash and can install through ADB
 - Bilingual in-app diagnostics expose runtime, API reachability/version, network, storage, notification, PWA and viewport state
 - Eighteen-row physical-device acceptance sheet and resolved/open issue log keep presentation claims auditable
+
+## Final regression checkpoint
+
+See `docs/FINAL_REQUIREMENTS_EVIDENCE.md` for the 8 December 2026 checkpoint. Cloud profile synchronization is visibly successful on the laptop after `18f18c3`; cross-device persistence and a fresh in-app accessibility audit remain to be checked. All 23 specified features have implementation evidence; #24 remains unspecified.

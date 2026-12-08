@@ -87,3 +87,14 @@ Phase 7 Android blockers are resolved on the student's phone. The remaining Phas
 - Severity:
 - Resolution:
 | RC2-SEC-001 | npm audit --omit=dev still included Prisma devOptional/optional-peer tooling and unused Firebase Admin optional SDK branches, making the release gate report non-shipped dependency findings as runtime findings | High | Fixed: persistent API image and runtime audit now omit dev + optional trees; tooling remains separately critical-gated and residual Prisma advisory is documented |
+
+## 8 December 2026 final regressions
+
+| Issue | Cause | Resolution and evidence |
+|---|---|---|
+| FINAL-01 | Nested npm command dropped provider argument | `8b837b5`: forward `--exercise-providers`; local 6/6 live probe passed |
+| FINAL-02 | reCAPTCHA reused a previously rendered DOM node | `e9ed958`: fresh container and verifier cleanup in phone linking/sign-in; CI passed; fresh OTP retest pending |
+| FINAL-03 | Profile payload omitted required interest and could omit HSC GPA or district name | `18f18c3`: align request with server schema, serialize subject grades and restore cloud values; laptop Synced screenshot confirmed; cross-device persistence pending |
+| FINAL-04 | Unnamed sign-out control and missing page-level eligibility heading | `18f18c3`: accessible name and semantic h1; latest CI passed; fresh in-app QA audit pending |
+
+No schema or account reset was performed for these fixes. The earlier registration HTTP 500 was not diagnosed to a specific root cause; a subsequent student registration and email verification succeeded.
