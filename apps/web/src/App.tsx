@@ -64,6 +64,8 @@ type CloudProfile = {
   hscGpa: number; 
   graduationCgpa?: number; 
   location: string; 
+  interest?: string;
+  subjectResults?: Record<string, number>;
   homeDistrictId?: string; 
   preferredScope?: Profile["scope"]; 
   profileCompleted: number; 
@@ -279,6 +281,8 @@ function App() {
       setProfileSyncState("local");
       return () => { cancelled = true; };
     }
+    profileSyncUserRef.current = null;
+    lastSavedRef.current = "";
     setProfileSyncState("loading");
     apiRequest<{ data: CloudProfile | null }>("/api/me/profile", { token: studentSession.token })
       .then(({ data }) => {
@@ -293,10 +297,17 @@ function App() {
             sscGpa: fmt(data.sscGpa),
             hscGpa: fmt(data.hscGpa),
             graduationCgpa: fmt(data.graduationCgpa),
-            districtId: data.homeDistrictId ?? current.districtId,
+            districtId: data.homeDistrictId ?? "",
+            districtCode: "",
+            targetPathway: data.interest && ["Engineering", "Medical", "General"].includes(data.interest) ? data.interest : current.targetPathway,
+            gradePhysics: data.subjectResults?.Physics === undefined ? current.gradePhysics : String(data.subjectResults.Physics),
+            gradeChemistry: data.subjectResults?.Chemistry === undefined ? current.gradeChemistry : String(data.subjectResults.Chemistry),
+            gradeMath: data.subjectResults?.["Higher Mathematics"] === undefined ? current.gradeMath : String(data.subjectResults["Higher Mathematics"]),
+            gradeBiology: data.subjectResults?.Biology === undefined ? current.gradeBiology : String(data.subjectResults.Biology),
             scope: data.preferredScope ?? current.scope,
           }));
         }
+        if (!data) setProfile((current) => ({ ...current }));
         setProfileSyncState("synced");
       })
       .catch(() => { if (!cancelled) setProfileSyncState("error"); });
@@ -314,13 +325,16 @@ function App() {
     if (hscGpa !== undefined && !validGpa(hscGpa)) return;
     if (graduationCgpa !== undefined && !validGpa(graduationCgpa, 4)) return;
 
+    if (profile.districtId && !selectedDistrict) return;
     const body = JSON.stringify({
       level: profile.level,
       group: profile.group,
-      sscGpa, hscGpa, graduationCgpa,
-      location: selectedDistrict?.name ?? "",
+      sscGpa, hscGpa: hscGpa ?? 0, graduationCgpa,
+      interest: profile.targetPathway || "General",
+      location: selectedDistrict?.name ?? "Any district",
       homeDistrictId: profile.districtId || undefined,
       preferredScope: profile.scope,
+      subjectResults: profile.level === "HSC" ? buildSubjectResults(profile) : undefined,
     });
     if (body === lastSavedRef.current) return;
 
@@ -478,7 +492,7 @@ function App() {
             <button type="button" onClick={() => setLocale(locale === "en" ? "bn" : "en")} className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 px-3 text-xs font-black text-slate-200 transition hover:border-emerald-300 hover:text-emerald-300"><Languages size={17} />{locale === "en" ? "বাংলা" : "EN"}</button>
             <button type="button" aria-label={text("Deadline reminders", "ডেডলাইন রিমাইন্ডার")} onClick={() => setReminderCenterOpen(true)} className="grid size-11 place-items-center rounded-full border border-white/15 text-slate-200 transition hover:border-emerald-300 hover:text-emerald-300"><Bell size={18} /></button>
             {session && <button type="button" data-testid="desktop-account-action" aria-label={text("Account & privacy", "অ্যাকাউন্ট ও প্রাইভেসি")} onClick={() => setAccountOpen(true)} className="grid size-11 place-items-center rounded-full border border-white/15 text-slate-200 transition hover:border-cyan-300 hover:text-cyan-300"><UserRound size={17} /></button>}
-            {session && <button type="button" onClick={() => { void signOut(); }} className="grid size-11 place-items-center rounded-full border border-white/15 text-slate-200 transition hover:border-rose-300 hover:text-rose-300"><LogOut size={17} /></button>}
+            {session && <button type="button" aria-label={text("Sign out", "সাইন আউট")} onClick={() => { void signOut(); }} className="grid size-11 place-items-center rounded-full border border-white/15 text-slate-200 transition hover:border-rose-300 hover:text-rose-300"><LogOut size={17} /></button>}
             <button type="button" data-testid="desktop-auth-action" onClick={openDashboard} className="min-h-11 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#071b2e] transition hover:bg-emerald-200">{session ? (session.user.role === "STUDENT" ? session.user.displayName : text("Admin dashboard", "অ্যাডমিন ড্যাশবোর্ড")) : text("Sign in", "সাইন ইন")}</button>
           </div>
 
@@ -773,7 +787,7 @@ function App() {
 }
 
 function SectionHeading({ eyebrow, title, text, dark = false }: { eyebrow: string; title: string; text: string; dark?: boolean }) {
-  return <div className="max-w-2xl"><p className={`text-xs font-black uppercase tracking-[0.2em] ${dark ? "text-emerald-300" : "text-teal-700"}`}>{eyebrow}</p><h2 className={`mt-3 text-3xl font-black tracking-[-0.025em] sm:text-4xl ${dark ? "text-white" : "text-slate-950"}`}>{title}</h2><p className={`mt-4 text-sm leading-7 sm:text-base ${dark ? "text-slate-300" : "text-slate-600"}`}>{text}</p></div>;
+  return <div className="max-w-2xl"><p className={`text-xs font-black uppercase tracking-[0.2em] ${dark ? "text-emerald-300" : "text-teal-700"}`}>{eyebrow}</p><h1 className={`mt-3 text-3xl font-black tracking-[-0.025em] sm:text-4xl ${dark ? "text-white" : "text-slate-950"}`}>{title}</h1><p className={`mt-4 text-sm leading-7 sm:text-base ${dark ? "text-slate-300" : "text-slate-600"}`}>{text}</p></div>;
 }
 
 function GradeField({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (value: string) => void; placeholder: string }) {
