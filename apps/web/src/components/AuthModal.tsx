@@ -184,14 +184,23 @@ export function AuthModal({ open, onClose, onAuthenticated }: Props) {
       const auth = getFirebaseAuth();
       auth.settings.appVerificationDisabledForTesting = phoneTestMode;
       verifierRef.current?.clear();
-      verifierRef.current = new RecaptchaVerifier(auth, "edupath-phone-recaptcha", { size: "invisible" });
+      verifierRef.current = null;
+      const host = document.getElementById("edupath-phone-recaptcha");
+      if (!host) throw new Error("Phone verification is not available. Reopen the sign-in form.");
+      const target = document.createElement("div");
+      host.replaceChildren(target);
+      verifierRef.current = new RecaptchaVerifier(auth, target, { size: "invisible" });
       const confirmation = await signInWithPhoneNumber(auth, phone, verifierRef.current);
       setPhoneConfirmation(confirmation);
       setMessage(phoneTestMode ? text("Test OTP requested. Enter the code configured for this fictional Firebase number.", "Test OTP চাওয়া হয়েছে। Firebase-এ fictional নম্বরের জন্য সেট করা code দিন।") : text("OTP sent by Firebase SMS.", "Firebase SMS-এ OTP পাঠানো হয়েছে।"));
     } catch (error) {
-      verifierRef.current?.clear(); verifierRef.current = null;
       setMessage(error instanceof Error ? error.message : "Could not request OTP");
-    } finally { setBusy(false); }
+    } finally {
+      verifierRef.current?.clear();
+      verifierRef.current = null;
+      document.getElementById("edupath-phone-recaptcha")?.replaceChildren();
+      setBusy(false);
+    }
   };
 
   const verifyPhoneOtp = async () => {
